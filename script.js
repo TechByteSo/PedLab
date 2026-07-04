@@ -1,242 +1,260 @@
 (function () {
   "use strict";
 
-  var MOBILE_NAV_MQ = "(max-width: 767px)";
-
-  /* ===== Mobile menu ===== */
   var header = document.getElementById("header");
-  var nav = document.getElementById("nav-menu");
-  var burger = header && header.querySelector(".header__burger");
-  var overlay = header && header.querySelector(".header__overlay");
-  var navLinks = header ? header.querySelectorAll(".header__link, .header__cabinet") : [];
-  var navFocusables = nav ? nav.querySelectorAll("a, button") : [];
+  var nav = document.getElementById("primary-nav");
+  var toggle = header ? header.querySelector(".header__toggle") : null;
+  var overlay = header ? header.querySelector(".header__overlay") : null;
+  var mobileQuery = window.matchMedia("(max-width: 767px)");
+  var navFocusableItems = nav ? nav.querySelectorAll("a, button") : [];
+  var themeButtons = document.querySelectorAll("[data-theme-button]");
+  var themeLabel = document.querySelector("[data-theme-label]");
+  var themeLead = document.querySelector("[data-theme-lead]");
+  var themePosterEyebrow = document.querySelector("[data-theme-poster-eyebrow]");
+  var themePosterText = document.querySelector("[data-theme-poster-text]");
+  var metaThemeColor = document.querySelector('meta[name="theme-color"]');
 
-  function isMobileNav() {
-    return window.matchMedia(MOBILE_NAV_MQ).matches;
+  var themes = {
+    "ink-violet-light": {
+      color: "#ffffff",
+      label: "Светлая тема — Светлая фиолетовая",
+      lead:
+        "Белый фон, чернильная структура, фиолетовые кнопки и мягкое свечение блоков для спокойной подготовки к ОГЭ и ЕГЭ.",
+      posterEyebrow: "Violet light",
+      posterText: "Диагностика, маршрут, преподаватель и регулярные пробники в одном учебном пространстве."
+    },
+    "ink-violet-dark": {
+      color: "#111018",
+      label: "Тёмная тема — Фиолетовая тушь",
+      lead:
+        "Графитово-фиолетовая база, светлая типографика и мягкое фиолетовое свечение для вечерней подготовки к экзаменам.",
+      posterEyebrow: "Violet dark",
+      posterText: "Ночной чернильный кабинет: фокус, пробники, разбор ошибок и спокойный темп без визуального шума."
+    }
+  };
+
+  function setText(node, value) {
+    if (node) node.textContent = value;
   }
 
-  function syncNavAccessibility() {
-    if (!header || !nav) return;
+  function setTheme(themeName) {
+    var theme = themes[themeName] ? themeName : "ink-violet-light";
+    var config = themes[theme];
 
-    var isOpen = header.classList.contains("header--open");
-    var mobile = isMobileNav();
+    document.body.setAttribute("data-theme", theme);
+    setText(themeLabel, config.label);
+    setText(themeLead, config.lead);
+    setText(themePosterEyebrow, config.posterEyebrow);
+    setText(themePosterText, config.posterText);
 
-    if (mobile && !isOpen) {
+    if (metaThemeColor) {
+      metaThemeColor.setAttribute("content", config.color);
+    }
+
+    themeButtons.forEach(function (button) {
+      var isActive = button.getAttribute("data-theme-button") === theme;
+      button.classList.toggle("theme-switcher__button--active", isActive);
+      button.setAttribute("aria-pressed", String(isActive));
+    });
+
+    try {
+      window.localStorage.setItem("pedlab-theme", theme);
+    } catch (error) {
+      // Theme persistence is optional.
+    }
+  }
+
+  themeButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      setTheme(button.getAttribute("data-theme-button"));
+    });
+  });
+
+  try {
+    var savedTheme = window.localStorage.getItem("pedlab-theme");
+    setTheme(savedTheme === "ink-violet-dark" ? "ink-violet-dark" : "ink-violet-light");
+  } catch (error) {
+    setTheme("ink-violet-light");
+  }
+
+  function setMenuState(isOpen) {
+    if (!header || !nav || !toggle) return;
+
+    header.classList.toggle("header--open", isOpen);
+    document.body.classList.toggle("menu-open", isOpen);
+    toggle.setAttribute("aria-expanded", String(isOpen));
+    toggle.setAttribute("aria-label", isOpen ? "Закрыть меню" : "Открыть меню");
+
+    if (mobileQuery.matches && !isOpen) {
       nav.setAttribute("aria-hidden", "true");
       if ("inert" in nav) {
         nav.inert = true;
       } else {
-        navFocusables.forEach(function (el) {
-          el.setAttribute("tabindex", "-1");
+        navFocusableItems.forEach(function (item) {
+          item.setAttribute("tabindex", "-1");
         });
       }
+      return;
+    }
+
+    nav.removeAttribute("aria-hidden");
+    if ("inert" in nav) {
+      nav.inert = false;
     } else {
-      nav.removeAttribute("aria-hidden");
-      if ("inert" in nav) {
-        nav.inert = false;
-      } else {
-        navFocusables.forEach(function (el) {
-          el.removeAttribute("tabindex");
-        });
-      }
-    }
-
-    if (overlay) {
-      overlay.setAttribute("aria-hidden", mobile && isOpen ? "false" : "true");
+      navFocusableItems.forEach(function (item) {
+        item.removeAttribute("tabindex");
+      });
     }
   }
 
-  function updateBurgerState(isOpen) {
-    if (!burger) return;
-    burger.setAttribute("aria-expanded", isOpen ? "true" : "false");
-    burger.setAttribute("aria-label", isOpen ? "Закрыть меню" : "Открыть меню");
+  function syncMenuMode() {
+    setMenuState(false);
+    if (!nav || mobileQuery.matches) return;
+
+    nav.removeAttribute("aria-hidden");
+    if ("inert" in nav) nav.inert = false;
   }
 
-  function closeMenu() {
-    if (!header) return;
-    header.classList.remove("header--open");
-    updateBurgerState(false);
-    document.body.style.overflow = "";
-    syncNavAccessibility();
-  }
-
-  function openMenu() {
-    if (!header || !isMobileNav()) return;
-    header.classList.add("header--open");
-    updateBurgerState(true);
-    document.body.style.overflow = "hidden";
-    syncNavAccessibility();
-  }
-
-  function toggleMenu() {
-    if (!isMobileNav()) return;
-    if (header.classList.contains("header--open")) {
-      closeMenu();
-    } else {
-      openMenu();
-    }
-  }
-
-  if (burger) {
-    burger.addEventListener("click", toggleMenu);
+  if (toggle) {
+    toggle.addEventListener("click", function () {
+      setMenuState(!header.classList.contains("header--open"));
+    });
   }
 
   if (overlay) {
-    overlay.addEventListener("click", closeMenu);
+    overlay.addEventListener("click", function () {
+      setMenuState(false);
+    });
   }
 
-  navLinks.forEach(function (link) {
-    link.addEventListener("click", function () {
-      if (isMobileNav()) closeMenu();
-    });
-  });
-
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") closeMenu();
-  });
-
-  window.addEventListener(
-    "resize",
-    function () {
-      if (!isMobileNav()) {
-        closeMenu();
+  if (nav) {
+    nav.addEventListener("click", function (event) {
+      if (event.target.closest("a") && mobileQuery.matches) {
+        setMenuState(false);
       }
-      syncNavAccessibility();
-    },
-    { passive: true }
-  );
+    });
+  }
 
-  syncNavAccessibility();
-  updateBurgerState(false);
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") setMenuState(false);
+  });
 
-  /* ===== Scroll reveal ===== */
-  var animatedElements = document.querySelectorAll(".animate-on-scroll");
+  if (typeof mobileQuery.addEventListener === "function") {
+    mobileQuery.addEventListener("change", syncMenuMode);
+  } else if (typeof mobileQuery.addListener === "function") {
+    mobileQuery.addListener(syncMenuMode);
+  }
+  syncMenuMode();
 
-  if ("IntersectionObserver" in window && animatedElements.length) {
-    var observer = new IntersectionObserver(
+  var revealItems = document.querySelectorAll(".scroll-reveal");
+
+  if ("IntersectionObserver" in window) {
+    var revealObserver = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) {
-            entry.target.classList.add("animate-on-scroll--visible");
-            observer.unobserve(entry.target);
+            entry.target.classList.add("scroll-reveal--visible");
+            revealObserver.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+      { threshold: 0.12, rootMargin: "0px 0px -42px 0px" }
     );
 
-    animatedElements.forEach(function (el) {
-      observer.observe(el);
+    revealItems.forEach(function (item) {
+      revealObserver.observe(item);
     });
   } else {
-    animatedElements.forEach(function (el) {
-      el.classList.add("animate-on-scroll--visible");
+    revealItems.forEach(function (item) {
+      item.classList.add("scroll-reveal--visible");
     });
   }
 
-  /* ===== Reviews slider ===== */
-  var slider = document.querySelector("[data-reviews-slider]");
+  var slider = document.querySelector("[data-slider]");
 
   if (slider) {
-    var track = slider.querySelector(".reviews-slider__track");
-    var slides = slider.querySelectorAll(".reviews-slider__slide");
-    var prevBtn = slider.querySelector(".reviews-slider__btn--prev");
-    var nextBtn = slider.querySelector(".reviews-slider__btn--next");
-    var dotsContainer = slider.querySelector(".reviews-slider__dots");
-    var currentIndex = 0;
-    var totalSlides = slides.length;
+    var track = slider.querySelector(".reviews__track");
+    var slides = Array.prototype.slice.call(slider.querySelectorAll(".reviews__slide"));
+    var prev = slider.querySelector(".reviews__button--prev");
+    var next = slider.querySelector(".reviews__button--next");
+    var dots = slider.querySelector(".reviews__dots");
+    var activeIndex = 0;
 
-    slides.forEach(function (_, i) {
-      var dot = document.createElement("button");
-      dot.type = "button";
-      dot.className = "reviews-slider__dot" + (i === 0 ? " reviews-slider__dot--active" : "");
-      dot.setAttribute("aria-label", "Отзыв " + (i + 1));
-      dot.setAttribute("role", "tab");
-      dot.setAttribute("aria-selected", i === 0 ? "true" : "false");
-      dot.addEventListener("click", function () {
-        goToSlide(i);
-      });
-      dotsContainer.appendChild(dot);
-    });
-
-    var dots = dotsContainer.querySelectorAll(".reviews-slider__dot");
-
-    function goToSlide(index) {
-      currentIndex = Math.max(0, Math.min(index, totalSlides - 1));
-      track.style.transform = "translateX(-" + currentIndex * 100 + "%)";
-
-      dots.forEach(function (dot, i) {
-        var isActive = i === currentIndex;
-        dot.classList.toggle("reviews-slider__dot--active", isActive);
-        dot.setAttribute("aria-selected", isActive ? "true" : "false");
+    if (track && slides.length && prev && next && dots) {
+      slides.forEach(function (_, index) {
+        var dot = document.createElement("button");
+        dot.className = "reviews__dot";
+        dot.type = "button";
+        dot.setAttribute("role", "tab");
+        dot.setAttribute("aria-label", "Показать отзыв " + (index + 1));
+        dot.addEventListener("click", function () {
+          goTo(index);
+        });
+        dots.appendChild(dot);
       });
 
-      if (prevBtn) prevBtn.disabled = currentIndex === 0;
-      if (nextBtn) nextBtn.disabled = currentIndex === totalSlides - 1;
+      function goTo(index) {
+        activeIndex = Math.max(0, Math.min(index, slides.length - 1));
+        track.style.transform = "translateX(-" + activeIndex * 100 + "%)";
+
+        Array.prototype.slice.call(dots.children).forEach(function (dot, dotIndex) {
+          var isActive = dotIndex === activeIndex;
+          dot.classList.toggle("reviews__dot--active", isActive);
+          dot.setAttribute("aria-selected", String(isActive));
+        });
+
+        prev.disabled = activeIndex === 0;
+        next.disabled = activeIndex === slides.length - 1;
+      }
+
+      prev.addEventListener("click", function () {
+        goTo(activeIndex - 1);
+      });
+
+      next.addEventListener("click", function () {
+        goTo(activeIndex + 1);
+      });
+
+      var startX = 0;
+
+      slider.addEventListener(
+        "touchstart",
+        function (event) {
+          startX = event.changedTouches[0].clientX;
+        },
+        { passive: true }
+      );
+
+      slider.addEventListener(
+        "touchend",
+        function (event) {
+          var delta = startX - event.changedTouches[0].clientX;
+          if (Math.abs(delta) > 48) {
+            goTo(activeIndex + (delta > 0 ? 1 : -1));
+          }
+        },
+        { passive: true }
+      );
+
+      goTo(0);
     }
-
-    if (prevBtn) {
-      prevBtn.addEventListener("click", function () {
-        goToSlide(currentIndex - 1);
-      });
-    }
-
-    if (nextBtn) {
-      nextBtn.addEventListener("click", function () {
-        goToSlide(currentIndex + 1);
-      });
-    }
-
-    var touchStartX = 0;
-
-    slider.addEventListener(
-      "touchstart",
-      function (e) {
-        touchStartX = e.changedTouches[0].screenX;
-      },
-      { passive: true }
-    );
-
-    slider.addEventListener(
-      "touchend",
-      function (e) {
-        var touchEndX = e.changedTouches[0].screenX;
-        var diff = touchStartX - touchEndX;
-        if (Math.abs(diff) > 50) {
-          goToSlide(currentIndex + (diff > 0 ? 1 : -1));
-        }
-      },
-      { passive: true }
-    );
-
-    goToSlide(0);
-
-    window.addEventListener(
-      "resize",
-      function () {
-        goToSlide(currentIndex);
-      },
-      { passive: true }
-    );
   }
 
-  /* ===== Booking form ===== */
+  var tutorSelect = document.getElementById("booking-tutor");
   var bookingForm = document.getElementById("booking-form");
   var bookingMessage = document.getElementById("booking-message");
-  var tutorSelect = document.getElementById("booking-tutor");
 
-  document.querySelectorAll("[data-tutor]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var tutor = btn.getAttribute("data-tutor");
+  document.querySelectorAll("[data-tutor]").forEach(function (button) {
+    button.addEventListener("click", function () {
       if (tutorSelect) {
-        tutorSelect.value = tutor;
+        tutorSelect.value = button.getAttribute("data-tutor");
       }
     });
   });
 
   if (bookingForm) {
-    bookingForm.addEventListener("submit", function (e) {
-      e.preventDefault();
+    bookingForm.addEventListener("submit", function (event) {
+      event.preventDefault();
 
       if (!bookingForm.checkValidity()) {
         bookingForm.reportValidity();
@@ -245,32 +263,16 @@
 
       var formData = new FormData(bookingForm);
       var tutor = formData.get("tutor");
+      var exam = formData.get("exam");
       var date = formData.get("date");
       var time = formData.get("time");
 
       if (bookingMessage) {
         bookingMessage.textContent =
-          "Заявка принята! " +
-          tutor +
-          ", " +
-          date +
-          " в " +
-          time +
-          ". Мы свяжемся с вами — интеграция с расписанием скоро.";
+          "Заявка принята: " + tutor + ", " + exam + ", " + date + " в " + time + ". Это демонстрационная форма.";
       }
 
       bookingForm.reset();
     });
-  }
-
-  /* ===== Header shadow on scroll ===== */
-  if (header) {
-    window.addEventListener(
-      "scroll",
-      function () {
-        header.classList.toggle("header--scrolled", window.scrollY > 20);
-      },
-      { passive: true }
-    );
   }
 })();
