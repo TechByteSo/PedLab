@@ -12,6 +12,13 @@
     <meta property="og:description" content="Светлая и тёмная тема PedLab с карточками преподавателей и программами подготовки." />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ru_RU" />
+    <meta property="og:url" content="https://techbyteso.github.io/PedLab/" />
+    <meta property="og:image" content="https://techbyteso.github.io/PedLab/favicon.svg" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="PedLab — подготовка к ОГЭ и ЕГЭ" />
+    <meta name="twitter:description" content="Светлая и тёмная тема PedLab с карточками преподавателей и программами подготовки." />
+    <meta name="twitter:image" content="https://techbyteso.github.io/PedLab/favicon.svg" />
+    <link rel="canonical" href="https://techbyteso.github.io/PedLab/" />
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="preload" href="IBM_Plex_Sans/IBMPlexSans-VariableFont_wdth,wght.ttf" as="font" type="font/ttf" crossorigin />
@@ -109,9 +116,33 @@
               а понятную систему: что изучаем, зачем это нужно на экзамене и как измеряем прогресс.
             </p>
             <ul class="about__list">
-              <li><strong>Диагностика</strong><span>Определяем пробелы, уровень и реалистичную цель по баллам.</span></li>
-              <li><strong>Маршрут</strong><span>Собираем план по темам, дедлайнам, пробникам и домашним заданиям.</span></li>
-              <li><strong>Контроль</strong><span>Каждые две недели смотрим динамику и корректируем подготовку.</span></li>
+              <li>
+                <span class="about__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path><path d="M8 11h6M11 8v6"></path></svg>
+                </span>
+                <div class="about__item-body">
+                  <strong>Диагностика</strong>
+                  <span>Определяем пробелы, уровень и реалистичную цель по баллам.</span>
+                </div>
+              </li>
+              <li>
+                <span class="about__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18l4-4 4 2 8-10"></path><path d="M4 6h16"></path></svg>
+                </span>
+                <div class="about__item-body">
+                  <strong>Маршрут</strong>
+                  <span>Собираем план по темам, дедлайнам, пробникам и домашним заданиям.</span>
+                </div>
+              </li>
+              <li>
+                <span class="about__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="4" width="14" height="16" rx="2"></rect><path d="M9 9h6M9 13h6M9 17h4"></path></svg>
+                </span>
+                <div class="about__item-body">
+                  <strong>Контроль</strong>
+                  <span>Каждые две недели смотрим динамику и корректируем подготовку.</span>
+                </div>
+              </li>
             </ul>
           </div>
         </div>
@@ -125,20 +156,19 @@
           </div>
 
           <ul class="teachers__grid">
-            <li class="teachers__item teachers__item--featured scroll-reveal">
-              <article class="teacher-card teacher-card--featured">
-                <div class="teacher-card__avatar" aria-hidden="true"><span>МА</span></div>
+            <li class="teachers__item scroll-reveal">
+              <article class="teacher-card">
+                <div class="teacher-card__media">
+                  <div class="teacher-card__avatar" aria-hidden="true"><span>МА</span></div>
+                  <ul class="teacher-card__chips" aria-label="Показатели">
+                    <li><span>Опыт</span><strong>4 года</strong></li>
+                    <li><span>Цель</span><strong>80–95</strong></li>
+                  </ul>
+                </div>
                 <div class="teacher-card__body">
                   <p class="teacher-card__subject">История / Обществознание · ЕГЭ</p>
                   <h3 class="teacher-card__name">Максим Алексашин</h3>
-                  <p class="teacher-card__text">
-                    Собирает подготовку как работу с источниками: хронология, карты, аргументы, термины и структура второй части.
-                  </p>
-                  <dl class="teacher-card__meta">
-                    <div><dt>Опыт</dt><dd>4 года</dd></div>
-                    <div><dt>Цель</dt><dd>80–95 баллов</dd></div>
-                    <div><dt>Формат</dt><dd>мини-группа / 1:1</dd></div>
-                  </dl>
+                  <p class="teacher-card__text">Собирает подготовку как работу с источниками, картами и структурой второй части.</p>
                   <div class="teacher-card__actions">
                     <a class="button button--primary" href="#booking" data-tutor="Максим Алексашин">Записаться</a>
                     <a class="button button--secondary" href="https://techbyteso.github.io/MaxTeachCard/" target="_blank" rel="noopener noreferrer">Портфолио</a>
@@ -146,55 +176,79 @@
                 </div>
               </article>
             </li>
-
             <li class="teachers__item scroll-reveal">
               <article class="teacher-card">
-                <div class="teacher-card__avatar" aria-hidden="true"><span>АС</span></div>
+                <div class="teacher-card__media">
+                  <div class="teacher-card__avatar" aria-hidden="true"><span>АС</span></div>
+                  <ul class="teacher-card__chips" aria-label="Показатели">
+                    <li><span>Опыт</span><strong>5 лет</strong></li>
+                    <li><span>Рост</span><strong>+22</strong></li>
+                  </ul>
+                </div>
                 <div class="teacher-card__body">
                   <p class="teacher-card__subject">Русский язык · ОГЭ / ЕГЭ</p>
                   <h3 class="teacher-card__name">Анна Смирнова</h3>
-                  <p class="teacher-card__text">Сочинение, аргументация, орфография и аккуратная работа с критериями ФИПИ.</p>
-                  <dl class="teacher-card__meta"><div><dt>Опыт</dt><dd>5 лет</dd></div><div><dt>Средний рост</dt><dd>+22 балла</dd></div></dl>
-                  <a class="button button--primary" href="#booking" data-tutor="Анна Смирнова">Записаться</a>
+                  <p class="teacher-card__text">Сочинение, аргументация, орфография и работа с критериями ФИПИ.</p>
+                  <div class="teacher-card__actions">
+                    <a class="button button--primary" href="#booking" data-tutor="Анна Смирнова">Записаться</a>
+                  </div>
                 </div>
               </article>
             </li>
-
             <li class="teachers__item scroll-reveal">
               <article class="teacher-card">
-                <div class="teacher-card__avatar" aria-hidden="true"><span>ДК</span></div>
+                <div class="teacher-card__media">
+                  <div class="teacher-card__avatar" aria-hidden="true"><span>ДК</span></div>
+                  <ul class="teacher-card__chips" aria-label="Показатели">
+                    <li><span>Опыт</span><strong>6 лет</strong></li>
+                    <li><span>Фокус</span><strong>профиль</strong></li>
+                  </ul>
+                </div>
                 <div class="teacher-card__body">
                   <p class="teacher-card__subject">Математика / Физика · ОГЭ / ЕГЭ</p>
                   <h3 class="teacher-card__name">Дмитрий Ковалёв</h3>
-                  <p class="teacher-card__text">Переводит формулы в понятные схемы, тренирует задачи второй части и экзаменационный темп.</p>
-                  <dl class="teacher-card__meta"><div><dt>Опыт</dt><dd>6 лет</dd></div><div><dt>Фокус</dt><dd>профиль</dd></div></dl>
-                  <a class="button button--primary" href="#booking" data-tutor="Дмитрий Ковалёв">Записаться</a>
+                  <p class="teacher-card__text">Формулы через схемы, задачи второй части и экзаменационный темп.</p>
+                  <div class="teacher-card__actions">
+                    <a class="button button--primary" href="#booking" data-tutor="Дмитрий Ковалёв">Записаться</a>
+                  </div>
                 </div>
               </article>
             </li>
-
             <li class="teachers__item scroll-reveal">
               <article class="teacher-card">
-                <div class="teacher-card__avatar" aria-hidden="true"><span>ЕМ</span></div>
+                <div class="teacher-card__media">
+                  <div class="teacher-card__avatar" aria-hidden="true"><span>ЕМ</span></div>
+                  <ul class="teacher-card__chips" aria-label="Показатели">
+                    <li><span>Опыт</span><strong>7 лет</strong></li>
+                    <li><span>Уровни</span><strong>A2–C1</strong></li>
+                  </ul>
+                </div>
                 <div class="teacher-card__body">
                   <p class="teacher-card__subject">Английский язык · ОГЭ / ЕГЭ</p>
                   <h3 class="teacher-card__name">Елена Морозова</h3>
-                  <p class="teacher-card__text">Говорение, письмо, аудирование и грамматика через короткие циклы практики.</p>
-                  <dl class="teacher-card__meta"><div><dt>Опыт</dt><dd>7 лет</dd></div><div><dt>Уровни</dt><dd>A2–C1</dd></div></dl>
-                  <a class="button button--primary" href="#booking" data-tutor="Елена Морозова">Записаться</a>
+                  <p class="teacher-card__text">Говорение, письмо, аудирование и грамматика короткими циклами.</p>
+                  <div class="teacher-card__actions">
+                    <a class="button button--primary" href="#booking" data-tutor="Елена Морозова">Записаться</a>
+                  </div>
                 </div>
               </article>
             </li>
-
-            <li class="teachers__item scroll-reveal">
+            <li class="teachers__item teachers__item--wide scroll-reveal">
               <article class="teacher-card">
-                <div class="teacher-card__avatar" aria-hidden="true"><span>ОП</span></div>
+                <div class="teacher-card__media">
+                  <div class="teacher-card__avatar" aria-hidden="true"><span>ОП</span></div>
+                  <ul class="teacher-card__chips" aria-label="Показатели">
+                    <li><span>Опыт</span><strong>4 года</strong></li>
+                    <li><span>Пробники</span><strong>2/мес</strong></li>
+                  </ul>
+                </div>
                 <div class="teacher-card__body">
                   <p class="teacher-card__subject">Химия / Биология · ОГЭ / ЕГЭ</p>
                   <h3 class="teacher-card__name">Ольга Павлова</h3>
-                  <p class="teacher-card__text">Реакции, генетика, анатомия и лабораторная логика без зубрёжки и паники.</p>
-                  <dl class="teacher-card__meta"><div><dt>Опыт</dt><dd>4 года</dd></div><div><dt>Пробники</dt><dd>2 раза/мес</dd></div></dl>
-                  <a class="button button--primary" href="#booking" data-tutor="Ольга Павлова">Записаться</a>
+                  <p class="teacher-card__text">Реакции, генетика, анатомия и лабораторная логика без паники.</p>
+                  <div class="teacher-card__actions">
+                    <a class="button button--primary" href="#booking" data-tutor="Ольга Павлова">Записаться</a>
+                  </div>
                 </div>
               </article>
             </li>
@@ -203,29 +257,59 @@
       </section>
 
       <section class="section programs" id="programs" aria-labelledby="programs-title">
-        <div class="section__grid container">
-          <div class="section__intro scroll-reveal">
+        <div class="container">
+          <div class="section__intro section__intro--wide scroll-reveal">
             <p class="section__eyebrow">Программы</p>
             <h2 class="section__title" id="programs-title">ОГЭ и ЕГЭ без хаоса в материалах</h2>
             <p class="section__text">Для каждого ученика фиксируется цель, расписание, домашние задания, контрольные точки и разбор ошибок.</p>
           </div>
-          <div class="programs__cards scroll-reveal">
-            <article class="program-card">
-              <span>ОГЭ · 9 класс</span>
-              <h3>База, уверенность, оценка 4–5</h3>
-              <p>Разбираем школьные пробелы, тренируем типовые задания, учимся не терять баллы на оформлении и времени.</p>
-            </article>
-            <article class="program-card">
-              <span>ЕГЭ · 10–11 класс</span>
-              <h3>Маршрут к целевому баллу</h3>
-              <p>Работаем по кодификатору, собираем банк ошибок, пишем пробники и доводим вторую часть до стабильности.</p>
-            </article>
-            <article class="program-card">
-              <span>Интенсив</span>
-              <h3>Последние 8–12 недель</h3>
-              <p>Быстрая диагностика, приоритетные темы, короткие домашние задания и еженедельный контроль прогресса.</p>
-            </article>
-          </div>
+          <ol class="programs__stack scroll-reveal">
+            <li class="programs__item">
+              <article class="program-card program-card--oge">
+                <div class="program-card__index" aria-hidden="true">01</div>
+                <div class="program-card__content">
+                  <span class="program-card__tag">ОГЭ · 9 класс</span>
+                  <h3>База, уверенность, оценка 4–5</h3>
+                  <p>Разбираем школьные пробелы, тренируем типовые задания, учимся не терять баллы на оформлении и времени.</p>
+                </div>
+                <ul class="program-card__points" aria-label="Фокус программы ОГЭ">
+                  <li>Диагностика пробелов</li>
+                  <li>Типовые задания</li>
+                  <li>Контроль времени</li>
+                </ul>
+              </article>
+            </li>
+            <li class="programs__item">
+              <article class="program-card program-card--ege">
+                <div class="program-card__index" aria-hidden="true">02</div>
+                <div class="program-card__content">
+                  <span class="program-card__tag">ЕГЭ · 10–11 класс</span>
+                  <h3>Маршрут к целевому баллу</h3>
+                  <p>Работаем по кодификатору, собираем банк ошибок, пишем пробники и доводим вторую часть до стабильности.</p>
+                </div>
+                <ul class="program-card__points" aria-label="Фокус программы ЕГЭ">
+                  <li>Кодификатор ФИПИ</li>
+                  <li>Банк ошибок</li>
+                  <li>Вторая часть</li>
+                </ul>
+              </article>
+            </li>
+            <li class="programs__item">
+              <article class="program-card program-card--intensive">
+                <div class="program-card__index" aria-hidden="true">03</div>
+                <div class="program-card__content">
+                  <span class="program-card__tag">Интенсив · 8–12 недель</span>
+                  <h3>Финальный рывок перед экзаменом</h3>
+                  <p>Быстрая диагностика, приоритетные темы, короткие домашние задания и еженедельный контроль прогресса.</p>
+                </div>
+                <ul class="program-card__points" aria-label="Фокус интенсива">
+                  <li>Приоритетные темы</li>
+                  <li>Еженедельный контроль</li>
+                  <li>Короткие циклы</li>
+                </ul>
+              </article>
+            </li>
+          </ol>
         </div>
       </section>
 
@@ -251,19 +335,76 @@
             <h2 class="section__title" id="reviews-title">Истории учеников</h2>
           </div>
 
-          <div class="reviews__slider scroll-reveal" data-slider>
-            <div class="reviews__viewport">
-              <ul class="reviews__track">
-                <li class="reviews__slide"><article class="review-card"><div class="review-card__avatar" aria-hidden="true">А</div><p>«Готовился к ЕГЭ по русскому: впервые понял, как писать сочинение по критериям. Итог — 94 балла.»</p><strong>Артём, 11 класс</strong></article></li>
-                <li class="reviews__slide"><article class="review-card"><div class="review-card__avatar" aria-hidden="true">К</div><p>«Физика перестала быть набором формул. На пробниках выросла с 48 до 78, поступила на бюджет.»</p><strong>Катя, выпускница</strong></article></li>
-                <li class="reviews__slide"><article class="review-card"><div class="review-card__avatar" aria-hidden="true">Д</div><p>«Историю учили через карты, документы и причинно-следственные связи. Вторая часть больше не пугала.»</p><strong>Дарья, 11 класс</strong></article></li>
-                <li class="reviews__slide"><article class="review-card"><div class="review-card__avatar" aria-hidden="true">И</div><p>«За три месяца до ОГЭ по химии разобрали все слабые темы. Экзамен сдал на пятёрку.»</p><strong>Иван, 9 класс</strong></article></li>
-              </ul>
-            </div>
-            <div class="reviews__controls">
-              <button class="reviews__button reviews__button--prev" type="button" aria-label="Предыдущий отзыв">←</button>
-              <div class="reviews__dots" role="tablist" aria-label="Выбор отзыва"></div>
-              <button class="reviews__button reviews__button--next" type="button" aria-label="Следующий отзыв">→</button>
+          <div class="reviews__slider scroll-reveal" data-slider tabindex="0" aria-roledescription="carousel" aria-label="Слайдер отзывов" aria-orientation="vertical">
+            <div class="reviews__shell">
+              <div class="reviews__layout">
+                <div class="reviews__main">
+                  <p class="reviews__counter" aria-live="polite">
+                    <span data-slider-current>1</span> / <span data-slider-total>4</span>
+                  </p>
+                  <div class="reviews__viewport">
+                    <ul class="reviews__track" aria-live="polite">
+                      <li class="reviews__slide" id="review-slide-1" role="tabpanel" aria-label="Отзыв 1 из 4">
+                        <article class="review-card">
+                          <span class="review-card__quote" aria-hidden="true">“</span>
+                          <div class="review-card__top">
+                            <div class="review-card__avatar" aria-hidden="true">А</div>
+                            <div>
+                              <strong>Артём, 11 класс</strong>
+                              <p class="review-card__subject">ЕГЭ · русский язык</p>
+                            </div>
+                          </div>
+                          <p>Готовился к ЕГЭ по русскому: впервые понял, как писать сочинение по критериям. Итог — 94 балла.</p>
+                        </article>
+                      </li>
+                      <li class="reviews__slide" id="review-slide-2" role="tabpanel" aria-label="Отзыв 2 из 4">
+                        <article class="review-card">
+                          <span class="review-card__quote" aria-hidden="true">“</span>
+                          <div class="review-card__top">
+                            <div class="review-card__avatar" aria-hidden="true">К</div>
+                            <div>
+                              <strong>Катя, выпускница</strong>
+                              <p class="review-card__subject">ЕГЭ · физика</p>
+                            </div>
+                          </div>
+                          <p>Физика перестала быть набором формул. На пробниках выросла с 48 до 78, поступила на бюджет.</p>
+                        </article>
+                      </li>
+                      <li class="reviews__slide" id="review-slide-3" role="tabpanel" aria-label="Отзыв 3 из 4">
+                        <article class="review-card">
+                          <span class="review-card__quote" aria-hidden="true">“</span>
+                          <div class="review-card__top">
+                            <div class="review-card__avatar" aria-hidden="true">Д</div>
+                            <div>
+                              <strong>Дарья, 11 класс</strong>
+                              <p class="review-card__subject">ЕГЭ · история</p>
+                            </div>
+                          </div>
+                          <p>Историю учили через карты, документы и причинно-следственные связи. Вторая часть больше не пугала.</p>
+                        </article>
+                      </li>
+                      <li class="reviews__slide" id="review-slide-4" role="tabpanel" aria-label="Отзыв 4 из 4">
+                        <article class="review-card">
+                          <span class="review-card__quote" aria-hidden="true">“</span>
+                          <div class="review-card__top">
+                            <div class="review-card__avatar" aria-hidden="true">И</div>
+                            <div>
+                              <strong>Иван, 9 класс</strong>
+                              <p class="review-card__subject">ОГЭ · химия</p>
+                            </div>
+                          </div>
+                          <p>За три месяца до ОГЭ по химии разобрали все слабые темы. Экзамен сдал на пятёрку.</p>
+                        </article>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+                <aside class="reviews__rail" aria-label="Навигация по отзывам">
+                  <button class="reviews__button reviews__button--prev" type="button" aria-label="Предыдущий отзыв">↑</button>
+                  <div class="reviews__dots" role="tablist" aria-label="Выбор отзыва"></div>
+                  <button class="reviews__button reviews__button--next" type="button" aria-label="Следующий отзыв">↓</button>
+                </aside>
+              </div>
             </div>
           </div>
         </div>

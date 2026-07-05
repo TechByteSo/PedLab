@@ -178,15 +178,23 @@
     var prev = slider.querySelector(".reviews__button--prev");
     var next = slider.querySelector(".reviews__button--next");
     var dots = slider.querySelector(".reviews__dots");
+    var counterCurrent = slider.querySelector("[data-slider-current]");
+    var counterTotal = slider.querySelector("[data-slider-total]");
     var activeIndex = 0;
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (track && slides.length && prev && next && dots) {
-      slides.forEach(function (_, index) {
+      if (counterTotal) {
+        counterTotal.textContent = String(slides.length);
+      }
+
+      slides.forEach(function (slide, index) {
         var dot = document.createElement("button");
         dot.className = "reviews__dot";
         dot.type = "button";
         dot.setAttribute("role", "tab");
         dot.setAttribute("aria-label", "Показать отзыв " + (index + 1));
+        dot.setAttribute("aria-controls", slide.id);
         dot.addEventListener("click", function () {
           goTo(index);
         });
@@ -195,13 +203,24 @@
 
       function goTo(index) {
         activeIndex = Math.max(0, Math.min(index, slides.length - 1));
-        track.style.transform = "translateX(-" + activeIndex * 100 + "%)";
+        track.style.transform = "translateY(-" + activeIndex * 100 + "%)";
+
+        slides.forEach(function (slide, slideIndex) {
+          var isActive = slideIndex === activeIndex;
+          slide.setAttribute("aria-hidden", String(!isActive));
+          slide.toggleAttribute("inert", !isActive);
+        });
 
         Array.prototype.slice.call(dots.children).forEach(function (dot, dotIndex) {
           var isActive = dotIndex === activeIndex;
           dot.classList.toggle("reviews__dot--active", isActive);
           dot.setAttribute("aria-selected", String(isActive));
+          dot.setAttribute("tabindex", isActive ? "0" : "-1");
         });
+
+        if (counterCurrent) {
+          counterCurrent.textContent = String(activeIndex + 1);
+        }
 
         prev.disabled = activeIndex === 0;
         next.disabled = activeIndex === slides.length - 1;
@@ -215,12 +234,24 @@
         goTo(activeIndex + 1);
       });
 
-      var startX = 0;
+      slider.addEventListener("keydown", function (event) {
+        if (event.key === "ArrowUp") {
+          event.preventDefault();
+          goTo(activeIndex - 1);
+        }
+
+        if (event.key === "ArrowDown") {
+          event.preventDefault();
+          goTo(activeIndex + 1);
+        }
+      });
+
+      var startY = 0;
 
       slider.addEventListener(
         "touchstart",
         function (event) {
-          startX = event.changedTouches[0].clientX;
+          startY = event.changedTouches[0].clientY;
         },
         { passive: true }
       );
@@ -228,13 +259,17 @@
       slider.addEventListener(
         "touchend",
         function (event) {
-          var delta = startX - event.changedTouches[0].clientX;
+          var delta = startY - event.changedTouches[0].clientY;
           if (Math.abs(delta) > 48) {
             goTo(activeIndex + (delta > 0 ? 1 : -1));
           }
         },
         { passive: true }
       );
+
+      if (reduceMotion) {
+        track.style.transition = "none";
+      }
 
       goTo(0);
     }
