@@ -2,11 +2,11 @@
   "use strict";
 
   var header = document.getElementById("header");
-  var nav = document.getElementById("primary-nav");
+  var drawer = document.getElementById("header-drawer");
   var toggle = header ? header.querySelector(".header__toggle") : null;
   var overlay = header ? header.querySelector(".header__overlay") : null;
   var mobileQuery = window.matchMedia("(max-width: 767px)");
-  var navFocusableItems = nav ? nav.querySelectorAll("a, button") : [];
+  var drawerFocusableItems = drawer ? drawer.querySelectorAll("a, button") : [];
   var themeButtons = document.querySelectorAll("[data-theme-button]");
   var themeLabel = document.querySelector("[data-theme-label]");
   var themeLead = document.querySelector("[data-theme-lead]");
@@ -78,7 +78,7 @@
   }
 
   function setMenuState(isOpen) {
-    if (!header || !nav || !toggle) return;
+    if (!header || !drawer || !toggle) return;
 
     header.classList.toggle("header--open", isOpen);
     document.body.classList.toggle("menu-open", isOpen);
@@ -86,22 +86,22 @@
     toggle.setAttribute("aria-label", isOpen ? "Закрыть меню" : "Открыть меню");
 
     if (mobileQuery.matches && !isOpen) {
-      nav.setAttribute("aria-hidden", "true");
-      if ("inert" in nav) {
-        nav.inert = true;
+      drawer.setAttribute("aria-hidden", "true");
+      if ("inert" in drawer) {
+        drawer.inert = true;
       } else {
-        navFocusableItems.forEach(function (item) {
+        drawerFocusableItems.forEach(function (item) {
           item.setAttribute("tabindex", "-1");
         });
       }
       return;
     }
 
-    nav.removeAttribute("aria-hidden");
-    if ("inert" in nav) {
-      nav.inert = false;
+    drawer.removeAttribute("aria-hidden");
+    if ("inert" in drawer) {
+      drawer.inert = false;
     } else {
-      navFocusableItems.forEach(function (item) {
+      drawerFocusableItems.forEach(function (item) {
         item.removeAttribute("tabindex");
       });
     }
@@ -109,10 +109,10 @@
 
   function syncMenuMode() {
     setMenuState(false);
-    if (!nav || mobileQuery.matches) return;
+    if (!drawer || mobileQuery.matches) return;
 
-    nav.removeAttribute("aria-hidden");
-    if ("inert" in nav) nav.inert = false;
+    drawer.removeAttribute("aria-hidden");
+    if ("inert" in drawer) drawer.inert = false;
   }
 
   if (toggle) {
@@ -127,8 +127,8 @@
     });
   }
 
-  if (nav) {
-    nav.addEventListener("click", function (event) {
+  if (drawer) {
+    drawer.addEventListener("click", function (event) {
       if (event.target.closest("a") && mobileQuery.matches) {
         setMenuState(false);
       }
