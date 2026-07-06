@@ -86,38 +86,18 @@ body.menu-open {
   overflow: hidden;
 }
 
-body::before,
-body::after {
+body::before {
+  content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-}
-
-body::before {
-  content: "";
   opacity: 0.48;
   background-image:
     repeating-linear-gradient(0deg, var(--line-soft) 0 1px, transparent 1px 28px),
     repeating-linear-gradient(115deg, color-mix(in srgb, var(--text) 5%, transparent) 0 1px, transparent 1px 10px),
     radial-gradient(circle at 18% 18%, color-mix(in srgb, var(--accent) 18%, transparent) 0 2px, transparent 3px);
   background-size: auto, auto, 34px 34px;
-}
-
-body::after {
-  content: "violet ink  §  белый лист  пробник  конспект  PedLab  x²";
-  display: flex;
-  align-items: center;
-  width: 180vw;
-  min-height: 100vh;
-  color: color-mix(in srgb, var(--text) 9%, transparent);
-  font-family: var(--display);
-  font-size: clamp(3rem, 7vw, 8rem);
-  font-style: italic;
-  font-weight: 900;
-  letter-spacing: 0.12em;
-  line-height: 1.5;
-  transform: rotate(-16deg) translate(-18vw, -8vh);
 }
 
 a {
@@ -376,11 +356,18 @@ dd {
   transform: rotate(5deg);
 }
 
-.artifact--runes {
+.artifact--exam {
   left: 8vw;
   bottom: 14%;
-  font-size: clamp(2rem, 5vw, 6rem);
-  transform: rotate(12deg);
+  padding: 12px 16px;
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  font-family: var(--body-font);
+  font-size: clamp(0.9rem, 1.4vw, 1.2rem);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transform: rotate(8deg);
 }
 
 .artifact--letter,
@@ -412,9 +399,17 @@ dd {
 .hero__grid {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(380px, 0.82fr);
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.82fr);
   gap: clamp(34px, 6vw, 96px);
   align-items: center;
+}
+
+.hero__content {
+  min-width: 0;
+}
+
+.hero__visual {
+  min-width: 0;
 }
 
 .hero__kicker,
@@ -439,7 +434,8 @@ dd {
 }
 
 .hero__title {
-  max-width: 980px;
+  max-width: 100%;
+  overflow-wrap: break-word;
   font-family: var(--display);
   font-size: clamp(4.4rem, 9.6vw, 11rem);
   font-style: italic;
@@ -461,8 +457,9 @@ dd {
 }
 
 .hero__lead {
-  max-width: 720px;
+  max-width: 100%;
   margin-top: 28px;
+  overflow-wrap: break-word;
   color: var(--muted);
   font-size: clamp(1.08rem, 1.6vw, 1.36rem);
   line-height: 1.65;
@@ -588,15 +585,88 @@ dd {
 }
 
 .section {
+  position: relative;
   padding: clamp(76px, 8vw, 140px) 0;
   scroll-margin-top: calc(var(--header-height) + 30px);
+  overflow: hidden;
+}
+
+.section > .container,
+.section > .section__grid {
+  position: relative;
+  z-index: 1;
+}
+
+.section__decor {
+  position: absolute;
+  inset: auto;
+  z-index: 0;
+  max-width: min(920px, 88vw);
+  color: color-mix(in srgb, var(--text) 8%, transparent);
+  font-family: var(--display);
+  font-size: clamp(2.4rem, 6vw, 5.5rem);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1.35;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+  user-select: none;
+  overflow-wrap: anywhere;
+}
+
+.section__decor--about {
+  top: 8%;
+  right: -4vw;
+  transform: rotate(-11deg);
+}
+
+.section__decor--teachers {
+  top: 10%;
+  left: -3vw;
+  transform: rotate(9deg);
+}
+
+.section__decor--programs {
+  bottom: 6%;
+  right: -2vw;
+  transform: rotate(-7deg);
+}
+
+.section__decor--method {
+  top: 14%;
+  right: 2vw;
+  max-width: min(760px, 80vw);
+  color: color-mix(in srgb, var(--accent-text) 10%, transparent);
+  transform: rotate(-5deg);
+}
+
+.section__decor--reviews {
+  bottom: 8%;
+  left: -2vw;
+  transform: rotate(6deg);
+}
+
+.section__decor--booking {
+  top: 12%;
+  left: -4vw;
+  max-width: min(680px, 72vw);
+  transform: rotate(-8deg);
 }
 
 .section__grid {
   display: grid;
-  grid-template-columns: minmax(300px, 0.74fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.74fr) minmax(0, 1fr);
   gap: clamp(32px, 6vw, 92px);
   align-items: start;
+}
+
+.section__grid > * {
+  min-width: 0;
+}
+
+.section__intro {
+  position: relative;
+  z-index: 1;
 }
 
 .section__intro--wide {
@@ -604,7 +674,8 @@ dd {
 }
 
 .section__title {
-  max-width: 1120px;
+  max-width: 100%;
+  overflow-wrap: break-word;
   font-family: var(--display);
   font-size: clamp(2.7rem, 5.8vw, 7.4rem);
   font-style: italic;
@@ -614,8 +685,9 @@ dd {
 }
 
 .section__text {
-  max-width: 760px;
+  max-width: 100%;
   margin-top: 18px;
+  overflow-wrap: break-word;
   color: var(--muted);
   font-size: clamp(1rem, 1.3vw, 1.18rem);
   line-height: 1.75;
@@ -634,17 +706,27 @@ dd {
 .review-card,
 .booking__form {
   border: 2px solid var(--line);
-  background: var(--paper), color-mix(in srgb, var(--surface) 92%, transparent);
+  background: var(--paper), color-mix(in srgb, var(--surface) 96%, transparent);
   box-shadow: var(--shadow);
+}
+
+.teacher-card,
+.program-card,
+.review-card,
+.method__item {
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .program-card h3,
 .teacher-card__name {
   margin-top: 16px;
+  max-width: 100%;
+  overflow-wrap: break-word;
   font-family: var(--display);
   font-size: clamp(1.65rem, 2.5vw, 2.7rem);
   font-style: italic;
-  line-height: 1;
+  line-height: 1.08;
   letter-spacing: -0.04em;
 }
 
@@ -652,6 +734,8 @@ dd {
 .program-card p,
 .method__item span,
 .about__content {
+  max-width: 100%;
+  overflow-wrap: break-word;
   color: var(--muted);
   line-height: 1.65;
 }
@@ -715,6 +799,10 @@ dd {
 
 .teachers__grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.teachers__item {
+  min-width: 0;
 }
 
 .teachers__item--wide {
@@ -961,6 +1049,7 @@ dd {
   font-size: 0.82rem;
   font-weight: 800;
   line-height: 1.35;
+  overflow-wrap: break-word;
 }
 
 .program-card--intensive .program-card__points {
@@ -1058,7 +1147,8 @@ dd {
 
 .review-card p {
   margin-top: 24px;
-  max-width: 52ch;
+  max-width: 100%;
+  overflow-wrap: break-word;
   font-size: clamp(1.08rem, 1.7vw, 1.38rem);
   line-height: 1.58;
 }
@@ -1164,9 +1254,21 @@ dd {
   color: color-mix(in srgb, var(--accent-text) 74%, transparent);
 }
 
+.booking .section__title {
+  font-size: clamp(2.2rem, 4.8vw, 5.2rem);
+  line-height: 0.96;
+}
+
+.booking .section__text {
+  max-width: 36ch;
+}
+
 .booking__form {
+  position: relative;
+  z-index: 2;
   padding: clamp(22px, 4vw, 38px);
   border-radius: 8px;
+  isolation: isolate;
 }
 
 .booking__row {
@@ -1314,10 +1416,6 @@ dd {
     --gutter: 14px;
   }
 
-  body::after {
-    font-size: 3rem;
-  }
-
   .header {
     padding-top: 10px;
   }
@@ -1436,6 +1534,16 @@ dd {
   .hero {
     min-height: auto;
     padding-top: 46px;
+  }
+
+  .section__decor {
+    font-size: clamp(1.5rem, 7vw, 2.2rem);
+    opacity: 0.45;
+  }
+
+  .section__decor--booking,
+  .section__decor--about {
+    display: none;
   }
 
   .hero__title {
