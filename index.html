@@ -104,8 +104,16 @@
         </div>
       </section>
 
-      <section class="section about" id="about" aria-labelledby="about-title">
-        <div class="section__decor section__decor--about" aria-hidden="true">диагностика · карта пробелов · цель по баллам</div>
+      <section class="section about section--paper-grid" id="about" aria-labelledby="about-title">
+        <div class="section__scene" aria-hidden="true">
+          <div class="section__decor section__decor--about">
+            <p class="section__decor-text">диагностика · карта пробелов · цель по баллам</p>
+            <span class="section__glyph section__glyph--1">∑</span>
+            <span class="section__glyph section__glyph--2">f(x)</span>
+            <span class="section__glyph section__glyph--3">△</span>
+            <span class="section__glyph section__glyph--4">⌕</span>
+          </div>
+        </div>
         <div class="section__grid container">
           <div class="section__intro scroll-reveal">
             <p class="section__eyebrow">Что такое PedLab</p>
@@ -149,8 +157,16 @@
         </div>
       </section>
 
-      <section class="section teachers" id="teachers" aria-labelledby="teachers-title">
-        <div class="section__decor section__decor--teachers" aria-hidden="true">история · русский · математика · физика · химия · биология</div>
+      <section class="section teachers section--paper-ruled" id="teachers" aria-labelledby="teachers-title">
+        <div class="section__scene" aria-hidden="true">
+          <div class="section__decor section__decor--teachers">
+            <p class="section__decor-text">история · русский · математика · физика · химия · биология</p>
+            <span class="section__glyph section__glyph--1">π</span>
+            <span class="section__glyph section__glyph--2">Ω</span>
+            <span class="section__glyph section__glyph--3">∫</span>
+            <span class="section__glyph section__glyph--4">✎</span>
+          </div>
+        </div>
         <div class="container">
           <div class="section__intro section__intro--wide scroll-reveal">
             <p class="section__eyebrow">Карточки преподавателей</p>
@@ -258,46 +274,24 @@
         </div>
       </section>
 
-      <section class="section programs" id="programs" aria-labelledby="programs-title">
-        <div class="section__decor section__decor--programs" aria-hidden="true">ОГЭ · ЕГЭ · интенсив · кодификатор · пробник</div>
+      <section class="section programs section--paper-blueprint" id="programs" aria-labelledby="programs-title">
+        <div class="section__scene" aria-hidden="true">
+          <div class="section__decor section__decor--programs">
+            <p class="section__decor-text">ОГЭ · ЕГЭ · интенсив · кодификатор · пробник</p>
+            <span class="section__glyph section__glyph--1">⊿</span>
+            <span class="section__glyph section__glyph--2">⌀</span>
+            <span class="section__glyph section__glyph--3">↗</span>
+            <span class="section__glyph section__glyph--4">□</span>
+          </div>
+        </div>
         <div class="container">
           <div class="section__intro section__intro--wide scroll-reveal">
             <p class="section__eyebrow">Программы</p>
             <h2 class="section__title" id="programs-title">ОГЭ и ЕГЭ без хаоса в материалах</h2>
             <p class="section__text">Для каждого ученика фиксируется цель, расписание, домашние задания, контрольные точки и разбор ошибок.</p>
           </div>
-          <ol class="programs__stack scroll-reveal">
-            <li class="programs__item">
-              <article class="program-card program-card--oge">
-                <div class="program-card__index" aria-hidden="true">01</div>
-                <div class="program-card__content">
-                  <span class="program-card__tag">ОГЭ · 9 класс</span>
-                  <h3>База, уверенность, оценка 4–5</h3>
-                  <p>Разбираем школьные пробелы, тренируем типовые задания, учимся не терять баллы на оформлении и времени.</p>
-                </div>
-                <ul class="program-card__points" aria-label="Фокус программы ОГЭ">
-                  <li>Диагностика пробелов</li>
-                  <li>Типовые задания</li>
-                  <li>Контроль времени</li>
-                </ul>
-              </article>
-            </li>
-            <li class="programs__item">
-              <article class="program-card program-card--ege">
-                <div class="program-card__index" aria-hidden="true">02</div>
-                <div class="program-card__content">
-                  <span class="program-card__tag">ЕГЭ · 10–11 класс</span>
-                  <h3>Маршрут к целевому баллу</h3>
-                  <p>Работаем по кодификатору, собираем банк ошибок, пишем пробники и доводим вторую часть до стабильности.</p>
-                </div>
-                <ul class="program-card__points" aria-label="Фокус программы ЕГЭ">
-                  <li>Кодификатор ФИПИ</li>
-                  <li>Банк ошибок</li>
-                  <li>Вторая часть</li>
-                </ul>
-              </article>
-            </li>
-            <li class="programs__item">
+          <ol class="programs__pyramid scroll-reveal">
+            <li class="programs__tier programs__tier--peak">
               <article class="program-card program-card--intensive">
                 <div class="program-card__index" aria-hidden="true">03</div>
                 <div class="program-card__content">
@@ -312,12 +306,50 @@
                 </ul>
               </article>
             </li>
+            <li class="programs__tier programs__tier--middle">
+              <article class="program-card program-card--ege">
+                <div class="program-card__index" aria-hidden="true">02</div>
+                <div class="program-card__content">
+                  <span class="program-card__tag">ЕГЭ · 10–11 класс</span>
+                  <h3>Маршрут к целевому баллу</h3>
+                  <p>Работаем по кодификатору, собираем банк ошибок, пишем пробники и доводим вторую часть до стабильности.</p>
+                </div>
+                <ul class="program-card__points" aria-label="Фокус программы ЕГЭ">
+                  <li>Кодификатор ФИПИ</li>
+                  <li>Банк ошибок</li>
+                  <li>Вторая часть</li>
+                </ul>
+              </article>
+            </li>
+            <li class="programs__tier programs__tier--base">
+              <article class="program-card program-card--oge">
+                <div class="program-card__index" aria-hidden="true">01</div>
+                <div class="program-card__content">
+                  <span class="program-card__tag">ОГЭ · 9 класс</span>
+                  <h3>База, уверенность, оценка 4–5</h3>
+                  <p>Разбираем школьные пробелы, тренируем типовые задания, учимся не терять баллы на оформлении и времени.</p>
+                </div>
+                <ul class="program-card__points" aria-label="Фокус программы ОГЭ">
+                  <li>Диагностика пробелов</li>
+                  <li>Типовые задания</li>
+                  <li>Контроль времени</li>
+                </ul>
+              </article>
+            </li>
           </ol>
         </div>
       </section>
 
-      <section class="section method" id="method" aria-labelledby="method-title">
-        <div class="section__decor section__decor--method" aria-hidden="true">01 диагностика · 02 подбор · 03 практика · 04 пробник</div>
+      <section class="section method section--paper-grid section--paper-grid-fine" id="method" aria-labelledby="method-title">
+        <div class="section__scene" aria-hidden="true">
+          <div class="section__decor section__decor--method">
+            <p class="section__decor-text">01 диагностика · 02 подбор · 03 практика · 04 пробник</p>
+            <span class="section__glyph section__glyph--1">→</span>
+            <span class="section__glyph section__glyph--2">✓</span>
+            <span class="section__glyph section__glyph--3">▢</span>
+            <span class="section__glyph section__glyph--4">⏱</span>
+          </div>
+        </div>
         <div class="container">
           <div class="section__intro section__intro--wide scroll-reveal">
             <p class="section__eyebrow">Метод</p>
@@ -332,8 +364,16 @@
         </div>
       </section>
 
-      <section class="section reviews" id="reviews" aria-labelledby="reviews-title">
-        <div class="section__decor section__decor--reviews" aria-hidden="true">94 балла · +30 · бюджет · пятёрка · история успеха</div>
+      <section class="section reviews section--paper-ruled" id="reviews" aria-labelledby="reviews-title">
+        <div class="section__scene" aria-hidden="true">
+          <div class="section__decor section__decor--reviews">
+            <p class="section__decor-text">94 балла · +30 · бюджет · пятёрка · история успеха</p>
+            <span class="section__glyph section__glyph--1">★</span>
+            <span class="section__glyph section__glyph--2">“</span>
+            <span class="section__glyph section__glyph--3">+30</span>
+            <span class="section__glyph section__glyph--4">✦</span>
+          </div>
+        </div>
         <div class="container">
           <div class="section__intro section__intro--wide scroll-reveal">
             <p class="section__eyebrow">Отзывы</p>
@@ -415,8 +455,16 @@
         </div>
       </section>
 
-      <section class="section booking" id="booking" aria-labelledby="booking-title">
-        <div class="section__decor section__decor--booking" aria-hidden="true">заявка · диагностика · первый урок · запись</div>
+      <section class="section booking section--paper-blueprint" id="booking" aria-labelledby="booking-title">
+        <div class="section__scene" aria-hidden="true">
+          <div class="section__decor section__decor--booking">
+            <p class="section__decor-text">заявка · диагностика · первый урок · запись</p>
+            <span class="section__glyph section__glyph--1">✎</span>
+            <span class="section__glyph section__glyph--2">☎</span>
+            <span class="section__glyph section__glyph--3">◷</span>
+            <span class="section__glyph section__glyph--4">@</span>
+          </div>
+        </div>
         <div class="section__grid container">
           <div class="section__intro scroll-reveal">
             <p class="section__eyebrow">Запись</p>

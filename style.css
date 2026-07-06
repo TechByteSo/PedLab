@@ -589,18 +589,111 @@ dd {
   padding: clamp(76px, 8vw, 140px) 0;
   scroll-margin-top: calc(var(--header-height) + 30px);
   overflow: hidden;
+  border-block: 2px solid var(--line);
+}
+
+.section::before,
+.section::after {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.section::after {
+  content: none;
+}
+
+.section > .container,
+.section > .section__grid,
+.section > .section__scene {
+  position: relative;
 }
 
 .section > .container,
 .section > .section__grid {
-  position: relative;
+  z-index: 2;
+}
+
+.section__scene {
+  position: absolute;
+  inset: 0;
   z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.section--paper-grid {
+  background: color-mix(in srgb, var(--surface-2) 72%, transparent);
+}
+
+.section--paper-grid::before {
+  content: "";
+  opacity: 0.72;
+  background-image:
+    linear-gradient(var(--line-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.section--paper-grid-fine::before {
+  background-size: 16px 16px;
+  opacity: 0.42;
+}
+
+.section--paper-ruled {
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+}
+
+.section--paper-ruled::before {
+  content: "";
+  opacity: 0.8;
+  background-image: linear-gradient(var(--line-soft) 1px, transparent 1px);
+  background-size: 100% 34px;
+}
+
+.section--paper-ruled::after {
+  content: "";
+  top: 0;
+  right: auto;
+  bottom: 0;
+  left: clamp(52px, 9vw, 108px);
+  width: 2px;
+  background: color-mix(in srgb, #d65555 38%, transparent);
+}
+
+.section--paper-blueprint {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 5%, transparent), transparent 42%),
+    color-mix(in srgb, var(--surface-2) 80%, transparent);
+}
+
+.section--paper-blueprint::before {
+  content: "";
+  opacity: 0.9;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--accent) 16%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 16%, transparent) 1px, transparent 1px),
+    linear-gradient(135deg, transparent 49.5%, color-mix(in srgb, var(--accent) 7%, transparent) 50%, transparent 50.5%);
+  background-size: 22px 22px, 22px 22px, 140px 140px;
+}
+
+.section--paper-blueprint::after {
+  content: "";
+  inset: 12% 8% auto auto;
+  width: min(240px, 34vw);
+  height: min(240px, 34vw);
+  border: 2px dashed color-mix(in srgb, var(--accent) 22%, transparent);
+  border-radius: 50%;
 }
 
 .section__decor {
   position: absolute;
-  inset: auto;
-  z-index: 0;
+  inset: 0;
+}
+
+.section__decor-text {
+  position: absolute;
   max-width: min(920px, 88vw);
   color: color-mix(in srgb, var(--text) 8%, transparent);
   font-family: var(--display);
@@ -609,30 +702,110 @@ dd {
   font-weight: 900;
   line-height: 1.35;
   letter-spacing: 0.06em;
-  pointer-events: none;
-  user-select: none;
   overflow-wrap: anywhere;
 }
 
-.section__decor--about {
+.section__glyph {
+  position: absolute;
+  color: color-mix(in srgb, var(--accent) 22%, transparent);
+  font-family: var(--display);
+  font-size: clamp(2rem, 5vw, 4.8rem);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.section__decor--about .section__decor-text {
   top: 8%;
   right: -4vw;
   transform: rotate(-11deg);
 }
 
-.section__decor--teachers {
+.section__decor--about .section__glyph--1 {
+  top: 18%;
+  left: 6%;
+  transform: rotate(-18deg);
+}
+
+.section__decor--about .section__glyph--2 {
+  top: 62%;
+  right: 12%;
+  font-size: clamp(1.4rem, 3vw, 2.6rem);
+  transform: rotate(8deg);
+}
+
+.section__decor--about .section__glyph--3 {
+  bottom: 10%;
+  left: 18%;
+  transform: rotate(14deg);
+}
+
+.section__decor--about .section__glyph--4 {
+  top: 34%;
+  right: 28%;
+  font-size: clamp(2.6rem, 6vw, 5rem);
+}
+
+.section__decor--teachers .section__decor-text {
   top: 10%;
   left: -3vw;
   transform: rotate(9deg);
 }
 
-.section__decor--programs {
+.section__decor--teachers .section__glyph--1 {
+  top: 22%;
+  right: 10%;
+  transform: rotate(-12deg);
+}
+
+.section__decor--teachers .section__glyph--2 {
+  bottom: 16%;
+  left: 8%;
+}
+
+.section__decor--teachers .section__glyph--3 {
+  top: 48%;
+  right: 22%;
+  font-size: clamp(2.8rem, 7vw, 5.2rem);
+}
+
+.section__decor--teachers .section__glyph--4 {
+  bottom: 8%;
+  right: 16%;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  transform: rotate(-8deg);
+}
+
+.section__decor--programs .section__decor-text {
   bottom: 6%;
   right: -2vw;
   transform: rotate(-7deg);
 }
 
-.section__decor--method {
+.section__decor--programs .section__glyph--1 {
+  top: 14%;
+  left: 10%;
+  transform: rotate(16deg);
+}
+
+.section__decor--programs .section__glyph--2 {
+  top: 28%;
+  right: 14%;
+}
+
+.section__decor--programs .section__glyph--3 {
+  bottom: 22%;
+  left: 16%;
+  font-size: clamp(2.4rem, 5vw, 4rem);
+}
+
+.section__decor--programs .section__glyph--4 {
+  bottom: 12%;
+  right: 20%;
+  transform: rotate(-20deg);
+}
+
+.section__decor--method .section__decor-text {
   top: 14%;
   right: 2vw;
   max-width: min(760px, 80vw);
@@ -640,17 +813,94 @@ dd {
   transform: rotate(-5deg);
 }
 
-.section__decor--reviews {
+.section__decor--method .section__glyph {
+  color: color-mix(in srgb, var(--accent-text) 16%, transparent);
+}
+
+.section__decor--method .section__glyph--1 {
+  top: 34%;
+  left: 8%;
+}
+
+.section__decor--method .section__glyph--2 {
+  bottom: 18%;
+  right: 12%;
+}
+
+.section__decor--method .section__glyph--3 {
+  top: 52%;
+  right: 24%;
+}
+
+.section__decor--method .section__glyph--4 {
+  bottom: 10%;
+  left: 18%;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+}
+
+.section__decor--reviews .section__decor-text {
   bottom: 8%;
   left: -2vw;
   transform: rotate(6deg);
 }
 
-.section__decor--booking {
+.section__decor--reviews .section__glyph--1 {
+  top: 16%;
+  right: 12%;
+}
+
+.section__decor--reviews .section__glyph--2 {
+  top: 28%;
+  left: 10%;
+  font-size: clamp(3rem, 8vw, 6rem);
+}
+
+.section__decor--reviews .section__glyph--3 {
+  bottom: 24%;
+  right: 18%;
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  font-family: var(--body-font);
+  font-style: normal;
+}
+
+.section__decor--reviews .section__glyph--4 {
+  top: 44%;
+  left: 22%;
+}
+
+.section__decor--booking .section__decor-text {
   top: 12%;
   left: -4vw;
   max-width: min(680px, 72vw);
   transform: rotate(-8deg);
+}
+
+.section__decor--booking .section__glyph--1 {
+  top: 28%;
+  right: 10%;
+}
+
+.section__decor--booking .section__glyph--2 {
+  bottom: 18%;
+  left: 12%;
+}
+
+.section__decor--booking .section__glyph--3 {
+  top: 52%;
+  right: 22%;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+}
+
+.section__decor--booking .section__glyph--4 {
+  bottom: 10%;
+  right: 14%;
+  transform: rotate(12deg);
+}
+
+.method.section--paper-grid::before {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--accent-text) 12%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--accent-text) 12%, transparent) 1px, transparent 1px);
 }
 
 .section__grid {
@@ -743,8 +993,7 @@ dd {
 .about,
 .teachers,
 .reviews {
-  border-block: 2px solid var(--line);
-  background: color-mix(in srgb, var(--surface-2) 58%, transparent);
+  background: transparent;
 }
 
 .about__content {
@@ -931,16 +1180,40 @@ dd {
   min-width: 132px;
 }
 
-.programs__stack {
-  display: grid;
-  gap: clamp(14px, 2vw, 20px);
+.programs__pyramid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(14px, 2vw, 22px);
   margin-top: 42px;
   padding: 0;
   list-style: none;
 }
 
-.programs__item:nth-child(2) .program-card {
-  margin-left: clamp(0px, 6vw, 88px);
+.programs__tier {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.programs__tier--base {
+  max-width: 100%;
+}
+
+.programs__tier--middle {
+  max-width: min(100%, 78%);
+}
+
+.programs__tier--peak {
+  max-width: min(100%, 54%);
+}
+
+.programs__pyramid .program-card {
+  width: 100%;
+}
+
+.programs__pyramid .program-card__points {
+  min-width: 0;
 }
 
 .program-card {
@@ -1392,8 +1665,9 @@ dd {
     grid-column: auto;
   }
 
-  .programs__item:nth-child(2) .program-card {
-    margin-left: 0;
+  .programs__tier--middle,
+  .programs__tier--peak {
+    max-width: 100%;
   }
 
   .program-card {
@@ -1536,9 +1810,9 @@ dd {
     padding-top: 46px;
   }
 
-  .section__decor {
-    font-size: clamp(1.5rem, 7vw, 2.2rem);
-    opacity: 0.45;
+  .section__decor-text,
+  .section__glyph {
+    opacity: 0.55;
   }
 
   .section__decor--booking,
@@ -1574,11 +1848,15 @@ dd {
   }
 
   .teachers__grid,
-  .programs__stack,
   .method__grid,
   .booking__row,
   .footer__inner {
     grid-template-columns: 1fr;
+  }
+
+  .programs__tier--middle,
+  .programs__tier--peak {
+    max-width: 100%;
   }
 
   .teacher-card {
