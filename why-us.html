@@ -326,7 +326,7 @@
           <div class="section__intro scroll-reveal">
             <p class="section__eyebrow">Связь</p>
             <h2 class="section__title" id="contact-title">Запишитесь на диагностический урок</h2>
-            <p class="section__text">Форма демонстрационная: она показывает будущий сценарий заявки на сайте.</p>
+            <p class="section__text">Заполните короткую форму — откроется страница с контактами преподавателя и готовым текстом сообщения.</p>
           </div>
 
           <form class="booking__form scroll-reveal" id="booking-form" novalidate>
@@ -334,25 +334,51 @@
               <span>Преподаватель</span>
               <select id="booking-tutor" name="tutor" required>
                 <option value="">Выберите преподавателя</option>
-                <option value="Максим Алексашин">Максим Алексашин — история / обществознание</option>
-                <option value="Анна Смирнова">Анна Смирнова — русский язык</option>
-                <option value="Дмитрий Ковалёв">Дмитрий Ковалёв — математика / физика</option>
-                <option value="Елена Морозова">Елена Морозова — английский язык</option>
-                <option value="Ольга Павлова">Ольга Павлова — химия / биология</option>
+                <option value="maxim">Максим Алексашин — история / обществознание</option>
+                <option value="anna">Анна Смирнова — русский язык</option>
+                <option value="dmitry">Дмитрий Ковалёв — математика / физика</option>
+                <option value="elena">Елена Морозова — английский язык</option>
+                <option value="olga">Ольга Павлова — химия / биология</option>
               </select>
             </label>
             <div class="booking__row">
-              <label class="booking__field" for="booking-exam"><span>Экзамен</span><select id="booking-exam" name="exam" required><option value="">ОГЭ или ЕГЭ</option><option>ОГЭ</option><option>ЕГЭ</option></select></label>
-              <label class="booking__field" for="booking-date"><span>Дата</span><input id="booking-date" name="date" type="date" required /></label>
+              <label class="booking__field" for="booking-exam">
+                <span>Экзамен</span>
+                <select id="booking-exam" name="exam" required>
+                  <option value="">Выберите экзамен</option>
+                  <option value="oge">ОГЭ</option>
+                  <option value="ege">ЕГЭ</option>
+                  <option value="other">Другое</option>
+                </select>
+              </label>
+              <label class="booking__field" for="booking-class">
+                <span>Класс</span>
+                <select id="booking-class" name="class" required>
+                  <option value="">Выберите класс</option>
+                  <option value="8">8 класс</option>
+                  <option value="9">9 класс</option>
+                  <option value="10">10 класс</option>
+                  <option value="11">11 класс</option>
+                </select>
+              </label>
             </div>
-            <div class="booking__row">
-              <label class="booking__field" for="booking-time"><span>Время</span><input id="booking-time" name="time" type="time" required /></label>
-              <label class="booking__field" for="booking-class"><span>Класс</span><input id="booking-class" name="class" type="text" placeholder="9, 10 или 11" required /></label>
-            </div>
-            <label class="booking__field" for="booking-name"><span>Имя</span><input id="booking-name" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться" required /></label>
-            <label class="booking__field" for="booking-phone"><span>Телефон</span><input id="booking-phone" name="phone" type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" required /></label>
-            <button class="button button--primary button--full" type="submit">Оставить заявку</button>
-            <p class="booking__message" id="booking-message" role="status" aria-live="polite"></p>
+            <label class="booking__field" for="booking-exam-other" id="booking-exam-other-wrap" hidden>
+              <span>Уточните задачу</span>
+              <input id="booking-exam-other" name="examOther" type="text" placeholder="Например: ВПР, олимпиада, 8 класс" />
+            </label>
+            <label class="booking__field" for="booking-name">
+              <span>Имя</span>
+              <input id="booking-name" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться" required />
+            </label>
+            <label class="booking__field" for="booking-phone">
+              <span>Телефон</span>
+              <input id="booking-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 (___) ___-__-__" required />
+            </label>
+            <label class="booking__consent">
+              <input id="booking-consent" name="consent" type="checkbox" required />
+              <span>Согласен на <a href="privacy.html" target="_blank" rel="noopener noreferrer">обработку персональных данных</a> для связи по заявке</span>
+            </label>
+            <button class="button button--primary button--full" type="submit">Перейти к заявке</button>
           </form>
         </div>
       </section>
@@ -371,6 +397,7 @@
           <a href="index.html#programs">Программы</a>
           <a href="#reviews">Отзывы</a>
           <a href="#contact">Связь</a>
+          <a href="privacy.html">Политика</a>
         </nav>
         <p class="footer__copy">© 2026 PedLab. Репетиторство по ОГЭ и ЕГЭ.</p>
       </div>

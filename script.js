@@ -275,21 +275,383 @@
     }
   }
 
-  var tutorSelect = document.getElementById("booking-tutor");
-  var bookingForm = document.getElementById("booking-form");
-  var bookingMessage = document.getElementById("booking-message");
+  var pedlabGeneral = {
+    name: "PedLab",
+    subject: "Сообщество PedLab",
+    initials: "PL",
+    contacts: {
+      vk: "https://vk.me/pedlab"
+    }
+  };
 
-  document.querySelectorAll("[data-tutor]").forEach(function (button) {
-    button.addEventListener("click", function () {
-      if (tutorSelect) {
-        tutorSelect.value = button.getAttribute("data-tutor");
+  var tutorRegistry = {
+    maxim: {
+      name: "Максим Алексашин",
+      subject: "История / Обществознание",
+      initials: "МА",
+      contacts: {
+        vk: "https://vk.me/pedlab_maxim",
+        telegram: "https://t.me/pedlab_maxim"
+      }
+    },
+    anna: {
+      name: "Анна Смирнова",
+      subject: "Русский язык",
+      initials: "АС",
+      contacts: {
+        vk: "https://vk.me/pedlab_anna",
+        telegram: "https://t.me/pedlab_anna"
+      }
+    },
+    dmitry: {
+      name: "Дмитрий Ковалёв",
+      subject: "Математика / Физика",
+      initials: "ДК",
+      contacts: {
+        vk: "https://vk.me/pedlab_dmitry",
+        telegram: "https://t.me/pedlab_dmitry"
+      }
+    },
+    elena: {
+      name: "Елена Морозова",
+      subject: "Английский язык",
+      initials: "ЕМ",
+      contacts: {
+        vk: "https://vk.me/pedlab_elena",
+        telegram: "https://t.me/pedlab_elena"
+      }
+    },
+    olga: {
+      name: "Ольга Павлова",
+      subject: "Химия / Биология",
+      initials: "ОП",
+      contacts: {
+        vk: "https://vk.me/pedlab_olga",
+        telegram: "https://t.me/pedlab_olga"
+      }
+    }
+  };
+
+  var applicationStorageKey = "pedlab-application";
+
+  function getExamLabel(exam, examOther) {
+    if (exam === "oge") return "ОГЭ";
+    if (exam === "ege") return "ЕГЭ";
+    if (exam === "other") return examOther ? "Другое: " + examOther : "Другое";
+    return exam || "—";
+  }
+
+  function getClassLabel(classValue) {
+    if (!classValue) return "—";
+    return classValue + " класс";
+  }
+
+  function getContactProfile(application, tutor) {
+    if (application.exam === "other") {
+      return pedlabGeneral;
+    }
+    return tutor;
+  }
+
+  function formatPhoneMask(raw) {
+    var digits = String(raw || "").replace(/\D/g, "");
+    if (!digits) return "";
+
+    if (digits.charAt(0) === "8") {
+      digits = "7" + digits.slice(1);
+    }
+    if (digits.charAt(0) !== "7") {
+      digits = "7" + digits;
+    }
+    digits = digits.slice(0, 11);
+
+    var formatted = "+7";
+    if (digits.length > 1) {
+      formatted += " (" + digits.slice(1, Math.min(4, digits.length));
+    }
+    if (digits.length >= 4) {
+      formatted += ") " + digits.slice(4, Math.min(7, digits.length));
+    }
+    if (digits.length >= 7) {
+      formatted += "-" + digits.slice(7, Math.min(9, digits.length));
+    }
+    if (digits.length >= 9) {
+      formatted += "-" + digits.slice(9, 11);
+    }
+    return formatted;
+  }
+
+  function initPhoneMask(input) {
+    if (!input) return;
+
+    input.addEventListener("focus", function () {
+      if (!input.value.trim()) {
+        input.value = "+7 ";
       }
     });
-  });
 
-  if (bookingForm) {
+    input.addEventListener("input", function () {
+      input.value = formatPhoneMask(input.value);
+    });
+  }
+
+  function normalizePhone(phone) {
+    var digits = String(phone || "").replace(/\D/g, "");
+    if (digits.length === 11 && digits.charAt(0) === "8") {
+      digits = "7" + digits.slice(1);
+    }
+    if (digits.length === 10) {
+      digits = "7" + digits;
+    }
+    return digits;
+  }
+
+  function isValidPhone(phone) {
+    return normalizePhone(phone).length === 11;
+  }
+
+  function buildApplicationMessage(application) {
+    var tutor = tutorRegistry[application.tutorId];
+    var tutorName = tutor ? tutor.name : "не выбран";
+    var lines = [
+      "Здравствуйте! Хочу записаться в PedLab.",
+      "",
+      "Преподаватель: " + tutorName,
+      "Экзамен: " + getExamLabel(application.exam, application.examOther),
+      "Класс: " + getClassLabel(application.className),
+      "Имя: " + application.name,
+      "Телефон: " + application.phone,
+      "",
+      "Готов(а) обсудить расписание, оплату и частоту занятий."
+    ];
+    return lines.join("\n");
+  }
+
+  function buildContactUrl(type, contactValue, message) {
+    var encodedMessage = encodeURIComponent(message);
+
+    if (type === "telegram") {
+      var telegramBase = contactValue.indexOf("http") === 0 ? contactValue : "https://t.me/" + contactValue.replace(/^@/, "");
+      return telegramBase + (telegramBase.indexOf("?") === -1 ? "?" : "&") + "text=" + encodedMessage;
+    }
+
+    if (type === "vk") {
+      var vkBase = contactValue.indexOf("http") === 0 ? contactValue : "https://vk.me/" + contactValue;
+      return vkBase + (vkBase.indexOf("?") === -1 ? "?" : "&") + "message=" + encodedMessage;
+    }
+
+    return contactValue;
+  }
+
+  function getVkIconMarkup() {
+    return (
+      '<svg class="application__contact-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+      '<path fill="currentColor" d="M12.785 16.241s.288-.032.436-.194c.136-.148.132-.426.132-.426s-.02-1.304.587-1.496c.598-.19 1.367 1.259 2.183 1.814.615.422 1.082.33 1.082.33l2.177-.03s1.138-.071.598-.967c-.044-.074-.314-.659-1.618-1.864-1.366-1.261-1.183-1.057.462-3.241.996-1.328 1.393-2.138 1.269-2.484-.119-.332-.853-.244-.853-.244l-2.451.015s-.181-.025-.315.056-.518.569-.518.569-1.259 3.357-2.872 5.034c-.547.478-.765.499-.858.418-.214-.18-.16-1.456-.16-2.236 0-2.429.365-3.441-.713-3.705-.357-.086-.619-.143-1.532-.152-1.172-.011-2.164.014-2.725.273-.375.182-.664.587-.488.611.218.029.711.133.971.487.338.457.326 1.483.326 1.483s.196 2.889-.457 3.247c-.449.246-1.066-.256-2.389-2.555-.677-1.166-1.189-2.457-1.189-2.457s-.099-.238-.276-.366c-.214-.156-.512-.206-.512-.206l-2.329.015s-.349-.01-.477.161c-.114.153-.009.471-.009.471s1.816 4.248 3.872 6.393c1.886 1.963 4.031 1.833 4.031 1.833h.972z"/>' +
+      "</svg>"
+    );
+  }
+
+  function createContactButton(item, contactValue, message) {
+    var link = document.createElement("a");
+    link.className = "button " + item.className + " application__contact application__contact--" + item.type;
+    link.href = buildContactUrl(item.type, contactValue, message);
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+
+    if (item.type === "vk") {
+      link.innerHTML =
+        getVkIconMarkup() + '<span class="application__contact-text"><span class="application__contact-brand">VK</span> Написать в ВКонтакте</span>';
+    } else {
+      link.innerHTML = '<span class="application__contact-text">Написать в ' + item.label + "</span>";
+    }
+
+    return link;
+  }
+
+  function saveApplication(application) {
+    try {
+      window.sessionStorage.setItem(applicationStorageKey, JSON.stringify(application));
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function loadApplication() {
+    try {
+      var raw = window.sessionStorage.getItem(applicationStorageKey);
+      return raw ? JSON.parse(raw) : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function createDetailRow(label, value) {
+    var row = document.createElement("div");
+    row.className = "application__detail";
+
+    var dt = document.createElement("dt");
+    dt.textContent = label;
+
+    var dd = document.createElement("dd");
+    dd.textContent = value;
+
+    row.appendChild(dt);
+    row.appendChild(dd);
+    return row;
+  }
+
+  function initApplicationPage() {
+    var application = loadApplication();
+    if (!application || !tutorRegistry[application.tutorId]) {
+      window.location.replace("index.html#contact");
+      return;
+    }
+
+    var tutor = tutorRegistry[application.tutorId];
+    var contactProfile = getContactProfile(application, tutor);
+    var message = buildApplicationMessage(application);
+    var details = document.getElementById("application-details");
+    var avatar = document.getElementById("application-avatar");
+    var subject = document.getElementById("application-subject");
+    var tutorNameNode = document.getElementById("application-tutor-name");
+    var actions = document.getElementById("application-actions");
+    var messageNode = document.getElementById("application-message-text");
+    var copyButton = document.getElementById("application-copy-button");
+    var summaryCopyButton = document.getElementById("application-summary-copy");
+    var copyStatus = document.getElementById("application-copy-status");
+    var summaryCopyStatus = document.getElementById("application-summary-copy-status");
+    var lead = document.getElementById("application-lead");
+    var hint = document.getElementById("application-hint");
+
+    if (lead) {
+      if (application.exam === "other") {
+        lead.textContent =
+          "Заявка готова. Для нестандартного запроса напишите в сообщество PedLab во ВКонтакте или скопируйте текст и отправьте преподавателю напрямую.";
+      } else {
+        lead.textContent =
+          "Заявка для " +
+          tutor.name +
+          " готова. Telegram откроется с готовым текстом. Для ВКонтакте скопируйте сообщение и вставьте в диалог.";
+      }
+    }
+
+    if (hint) {
+      hint.textContent =
+        application.exam === "other"
+          ? "Сообщество PedLab во ВКонтакте — основной канал для нестандартных запросов. Текст заявки можно скопировать кнопкой ниже или в блоке «Данные для связи»."
+          : "Telegram откроется с готовым текстом. Для ВКонтакте используйте «Скопировать текст» и вставьте сообщение вручную.";
+    }
+
+    if (details) {
+      details.innerHTML = "";
+      details.appendChild(createDetailRow("Преподаватель", tutor.name));
+      details.appendChild(createDetailRow("Экзамен", getExamLabel(application.exam, application.examOther)));
+      details.appendChild(createDetailRow("Класс", getClassLabel(application.className)));
+      details.appendChild(createDetailRow("Имя", application.name));
+      details.appendChild(createDetailRow("Телефон", application.phone));
+      if (application.exam === "other") {
+        details.appendChild(createDetailRow("Куда писать", "Сообщество PedLab во ВКонтакте"));
+      }
+    }
+
+    if (avatar) avatar.textContent = contactProfile.initials;
+    if (subject) subject.textContent = contactProfile.subject;
+    if (tutorNameNode) {
+      tutorNameNode.textContent = application.exam === "other" ? contactProfile.name : tutor.name;
+    }
+    if (messageNode) messageNode.textContent = message;
+
+    if (actions) {
+      actions.innerHTML = "";
+
+      var contactButtons = [
+        { type: "telegram", label: "Telegram", className: "button--primary" },
+        { type: "vk", label: "ВКонтакте", className: "button--vk" }
+      ];
+
+      contactButtons.forEach(function (item) {
+        var contactValue = contactProfile.contacts[item.type];
+        if (!contactValue) return;
+        actions.appendChild(createContactButton(item, contactValue, message));
+      });
+    }
+
+    function setCopyStatus(text) {
+      if (copyStatus) copyStatus.textContent = text;
+      if (summaryCopyStatus) summaryCopyStatus.textContent = text;
+    }
+
+    function copyMessage() {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) {
+        setCopyStatus("Скопируйте текст вручную из блока ниже.");
+        return;
+      }
+
+      navigator.clipboard.writeText(message).then(
+        function () {
+          setCopyStatus("Текст скопирован.");
+        },
+        function () {
+          setCopyStatus("Не удалось скопировать. Выделите текст вручную.");
+        }
+      );
+    }
+
+    if (copyButton) {
+      copyButton.addEventListener("click", copyMessage);
+    }
+
+    if (summaryCopyButton) {
+      summaryCopyButton.addEventListener("click", copyMessage);
+    }
+  }
+
+  function initBookingForm() {
+    var tutorSelect = document.getElementById("booking-tutor");
+    var bookingForm = document.getElementById("booking-form");
+    var examSelect = document.getElementById("booking-exam");
+    var examOtherWrap = document.getElementById("booking-exam-other-wrap");
+    var examOtherInput = document.getElementById("booking-exam-other");
+    var phoneInput = document.getElementById("booking-phone");
+
+    initPhoneMask(phoneInput);
+
+    function syncExamOtherField() {
+      if (!examSelect || !examOtherWrap || !examOtherInput) return;
+      var isOther = examSelect.value === "other";
+      examOtherWrap.hidden = !isOther;
+      examOtherInput.required = isOther;
+      if (!isOther) {
+        examOtherInput.value = "";
+      }
+    }
+
+    document.querySelectorAll("[data-tutor]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        if (tutorSelect) {
+          tutorSelect.value = button.getAttribute("data-tutor") || "";
+        }
+      });
+    });
+
+    if (examSelect) {
+      examSelect.addEventListener("change", syncExamOtherField);
+      syncExamOtherField();
+    }
+
+    var queryParams = new URLSearchParams(window.location.search);
+    var tutorFromQuery = queryParams.get("tutor");
+    if (tutorSelect && tutorFromQuery && tutorRegistry[tutorFromQuery]) {
+      tutorSelect.value = tutorFromQuery;
+    }
+
+    if (!bookingForm) return;
+
     bookingForm.addEventListener("submit", function (event) {
       event.preventDefault();
+
+      syncExamOtherField();
 
       if (!bookingForm.checkValidity()) {
         bookingForm.reportValidity();
@@ -297,17 +659,55 @@
       }
 
       var formData = new FormData(bookingForm);
-      var tutor = formData.get("tutor");
+      var tutorId = formData.get("tutor");
       var exam = formData.get("exam");
-      var date = formData.get("date");
-      var time = formData.get("time");
+      var examOther = String(formData.get("examOther") || "").trim();
+      var className = String(formData.get("class") || "").trim();
+      var name = String(formData.get("name") || "").trim();
+      var phone = String(formData.get("phone") || "").trim();
 
-      if (bookingMessage) {
-        bookingMessage.textContent =
-          "Заявка принята: " + tutor + ", " + exam + ", " + date + " в " + time + ". Это демонстрационная форма.";
+      if (!tutorRegistry[tutorId]) {
+        if (tutorSelect) tutorSelect.focus();
+        return;
       }
 
-      bookingForm.reset();
+      if (exam === "other" && !examOther) {
+        if (examOtherInput) examOtherInput.focus();
+        return;
+      }
+
+      if (!isValidPhone(phone)) {
+        if (phoneInput) {
+          phoneInput.setCustomValidity("Введите телефон полностью в формате +7 (___) ___-__-__.");
+          phoneInput.reportValidity();
+          phoneInput.setCustomValidity("");
+        }
+        return;
+      }
+
+      phone = formatPhoneMask(phone);
+
+      var application = {
+        tutorId: tutorId,
+        exam: exam,
+        examOther: examOther,
+        className: className,
+        name: name,
+        phone: phone,
+        createdAt: new Date().toISOString()
+      };
+
+      if (!saveApplication(application)) {
+        return;
+      }
+
+      window.location.href = "application.html";
     });
+  }
+
+  if (document.body.classList.contains("page--application")) {
+    initApplicationPage();
+  } else {
+    initBookingForm();
   }
 })();
