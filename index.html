@@ -275,7 +275,7 @@
             <h2 class="section__title" id="reviews-title">Истории учеников</h2>
           </div>
 
-          <div class="reviews__slider scroll-reveal" data-slider tabindex="0" aria-roledescription="carousel" aria-label="Слайдер отзывов" aria-orientation="vertical">
+          <div class="reviews__slider scroll-reveal" data-slider tabindex="0" role="region" aria-roledescription="carousel" aria-label="Слайдер отзывов">
             <div class="reviews__shell">
               <div class="reviews__layout">
                 <div class="reviews__main">
@@ -284,7 +284,7 @@
                   </p>
                   <div class="reviews__viewport">
                     <ul class="reviews__track" aria-live="polite">
-                      <li class="reviews__slide" id="review-slide-1" role="tabpanel" aria-label="Отзыв 1 из 4">
+                      <li class="reviews__slide" id="review-slide-1" role="group" aria-label="Отзыв 1 из 4">
                         <article class="review-card">
                           <span class="review-card__quote" aria-hidden="true">“</span>
                           <div class="review-card__top">
@@ -297,7 +297,7 @@
                           <p>Готовился к ЕГЭ по русскому: впервые понял, как писать сочинение по критериям. Итог — 94 балла.</p>
                         </article>
                       </li>
-                      <li class="reviews__slide" id="review-slide-2" role="tabpanel" aria-label="Отзыв 2 из 4">
+                      <li class="reviews__slide" id="review-slide-2" role="group" aria-label="Отзыв 2 из 4">
                         <article class="review-card">
                           <span class="review-card__quote" aria-hidden="true">“</span>
                           <div class="review-card__top">
@@ -310,7 +310,7 @@
                           <p>Физика перестала быть набором формул. На пробниках выросла с 48 до 78, поступила на бюджет.</p>
                         </article>
                       </li>
-                      <li class="reviews__slide" id="review-slide-3" role="tabpanel" aria-label="Отзыв 3 из 4">
+                      <li class="reviews__slide" id="review-slide-3" role="group" aria-label="Отзыв 3 из 4">
                         <article class="review-card">
                           <span class="review-card__quote" aria-hidden="true">“</span>
                           <div class="review-card__top">
@@ -323,7 +323,7 @@
                           <p>Историю учили через карты, документы и причинно-следственные связи. Вторая часть больше не пугала.</p>
                         </article>
                       </li>
-                      <li class="reviews__slide" id="review-slide-4" role="tabpanel" aria-label="Отзыв 4 из 4">
+                      <li class="reviews__slide" id="review-slide-4" role="group" aria-label="Отзыв 4 из 4">
                         <article class="review-card">
                           <span class="review-card__quote" aria-hidden="true">“</span>
                           <div class="review-card__top">
@@ -341,7 +341,7 @@
                 </div>
                 <aside class="reviews__rail" aria-label="Навигация по отзывам">
                   <button class="reviews__button reviews__button--prev" type="button" aria-label="Предыдущий отзыв">↑</button>
-                  <div class="reviews__dots" role="tablist" aria-label="Выбор отзыва"></div>
+                  <div class="reviews__dots" role="group" aria-label="Выбор отзыва"></div>
                   <button class="reviews__button reviews__button--next" type="button" aria-label="Следующий отзыв">↓</button>
                 </aside>
               </div>
@@ -403,56 +403,60 @@
             <p class="section__text">Заполните короткую форму — откроется страница с контактами преподавателя и готовым текстом сообщения.</p>
           </div>
 
-          <form class="booking__form scroll-reveal" id="booking-form" novalidate>
-            <label class="booking__field" for="booking-tutor">
-              <span>Преподаватель</span>
-              <select id="booking-tutor" name="tutor" required>
-                <option value="">Выберите преподавателя</option>
-                <option value="maxim">Максим Алексашин — история / обществознание</option>
-                <option value="anna">Анна Смирнова — русский язык</option>
-                <option value="dmitry">Дмитрий Ковалёв — математика / физика</option>
-                <option value="elena">Елена Морозова — английский язык</option>
-                <option value="olga">Ольга Павлова — химия / биология</option>
-              </select>
-            </label>
-            <div class="booking__row">
-              <label class="booking__field" for="booking-exam">
-                <span>Экзамен</span>
-                <select id="booking-exam" name="exam" required>
-                  <option value="">Выберите экзамен</option>
-                  <option value="oge">ОГЭ</option>
-                  <option value="ege">ЕГЭ</option>
-                  <option value="other">Другое</option>
+          <form class="booking__form scroll-reveal" id="booking-form" method="post" novalidate>
+            <fieldset class="booking__fields" aria-labelledby="contact-title" disabled>
+              <label class="booking__field" for="booking-tutor">
+                <span>Преподаватель</span>
+                <select id="booking-tutor" name="tutor" required>
+                  <option value="">Выберите преподавателя</option>
+                  <option value="maxim">Максим Алексашин — история / обществознание</option>
+                  <option value="anna">Анна Смирнова — русский язык</option>
+                  <option value="dmitry">Дмитрий Ковалёв — математика / физика</option>
+                  <option value="elena">Елена Морозова — английский язык</option>
+                  <option value="olga">Ольга Павлова — химия / биология</option>
                 </select>
               </label>
-              <label class="booking__field" for="booking-class">
-                <span>Класс</span>
-                <select id="booking-class" name="class" required>
-                  <option value="">Выберите класс</option>
-                  <option value="8">8 класс</option>
-                  <option value="9">9 класс</option>
-                  <option value="10">10 класс</option>
-                  <option value="11">11 класс</option>
-                </select>
+              <div class="booking__row">
+                <label class="booking__field" for="booking-exam">
+                  <span>Экзамен</span>
+                  <select id="booking-exam" name="exam" required>
+                    <option value="">Выберите экзамен</option>
+                    <option value="oge">ОГЭ</option>
+                    <option value="ege">ЕГЭ</option>
+                    <option value="other">Другое</option>
+                  </select>
+                </label>
+                <label class="booking__field" for="booking-class">
+                  <span>Класс</span>
+                  <select id="booking-class" name="class" required>
+                    <option value="">Выберите класс</option>
+                    <option value="8">8 класс</option>
+                    <option value="9">9 класс</option>
+                    <option value="10">10 класс</option>
+                    <option value="11">11 класс</option>
+                  </select>
+                </label>
+              </div>
+              <label class="booking__field" for="booking-exam-other" id="booking-exam-other-wrap" hidden>
+                <span>Уточните задачу</span>
+                <input id="booking-exam-other" name="examOther" type="text" placeholder="Например: ВПР, олимпиада, 8 класс" />
               </label>
-            </div>
-            <label class="booking__field" for="booking-exam-other" id="booking-exam-other-wrap" hidden>
-              <span>Уточните задачу</span>
-              <input id="booking-exam-other" name="examOther" type="text" placeholder="Например: ВПР, олимпиада, 8 класс" />
-            </label>
-            <label class="booking__field" for="booking-name">
-              <span>Имя</span>
-              <input id="booking-name" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться" required />
-            </label>
-            <label class="booking__field" for="booking-phone">
-              <span>Телефон</span>
-              <input id="booking-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 (___) ___-__-__" required />
-            </label>
-            <label class="booking__consent">
-              <input id="booking-consent" name="consent" type="checkbox" required />
-              <span>Согласен на <a href="privacy.html" target="_blank" rel="noopener noreferrer">обработку персональных данных</a> для связи по заявке</span>
-            </label>
-            <button class="button button--primary button--full" type="submit">Перейти к заявке</button>
+              <label class="booking__field" for="booking-name">
+                <span>Имя</span>
+                <input id="booking-name" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться" required />
+              </label>
+              <label class="booking__field" for="booking-phone">
+                <span>Телефон</span>
+                <input id="booking-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 (___) ___-__-__" required />
+              </label>
+              <label class="booking__consent">
+                <input id="booking-consent" name="consent" type="checkbox" required />
+                <span>Согласен на <a href="privacy.html" target="_blank" rel="noopener noreferrer">обработку персональных данных</a> для связи по заявке</span>
+              </label>
+              <button class="button button--primary button--full" type="submit">Перейти к заявке</button>
+            </fieldset>
+            <p class="booking__message" id="booking-message" role="alert" tabindex="-1" hidden></p>
+            <p class="booking__message" id="booking-unavailable" role="status">Для подготовки заявки нужен JavaScript. Если форма недоступна, разрешите JavaScript и перезагрузите страницу.</p>
           </form>
         </div>
       </section>

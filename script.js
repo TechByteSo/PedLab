@@ -7,6 +7,7 @@
   var overlay = header ? header.querySelector(".header__overlay") : null;
   var mobileQuery = window.matchMedia("(max-width: 767px)");
   var drawerFocusableItems = drawer ? drawer.querySelectorAll("a, button") : [];
+  var menuBackground = [];
   var themeButtons = document.querySelectorAll("[data-theme-button]");
   var themeLabel = document.querySelector("[data-theme-label]");
   var themeLead = document.querySelector("[data-theme-lead]");
@@ -77,8 +78,20 @@
     setTheme("ink-violet-light");
   }
 
-  function setMenuState(isOpen) {
+  function setMenuState(isOpen, restoreFocus) {
     if (!header || !drawer || !toggle) return;
+
+    isOpen = isOpen && mobileQuery.matches;
+    var wasOpen = header.classList.contains("header--open");
+    if (!isOpen && wasOpen) {
+      menuBackground.forEach(function (item) {
+        item.node.inert = item.inert;
+      });
+      menuBackground = [];
+      if (restoreFocus !== false && mobileQuery.matches) {
+        toggle.focus({ preventScroll: true });
+      }
+    }
 
     header.classList.toggle("header--open", isOpen);
     document.body.classList.toggle("menu-open", isOpen);
@@ -105,10 +118,26 @@
         item.removeAttribute("tabindex");
       });
     }
+
+    if (isOpen && !wasOpen) {
+      document.querySelectorAll("main, footer, .page__skip-link").forEach(function (node) {
+        menuBackground.push({ node: node, inert: node.inert });
+        node.inert = true;
+      });
+      if (drawerFocusableItems.length) {
+        drawerFocusableItems[0].focus({ preventScroll: true });
+      }
+    }
   }
 
   function syncMenuMode() {
-    setMenuState(false);
+    var focusedElement = document.activeElement;
+    setMenuState(false, false);
+    if (mobileQuery.matches && drawer && drawer.contains(focusedElement)) {
+      toggle.focus({ preventScroll: true });
+    } else if (!mobileQuery.matches && (focusedElement === toggle || focusedElement === overlay) && drawerFocusableItems.length) {
+      drawerFocusableItems[0].focus({ preventScroll: true });
+    }
     if (!drawer || mobileQuery.matches) return;
 
     drawer.removeAttribute("aria-hidden");
@@ -122,6 +151,7 @@
   }
 
   if (overlay) {
+    overlay.tabIndex = -1;
     overlay.addEventListener("click", function () {
       setMenuState(false);
     });
@@ -136,7 +166,23 @@
   }
 
   document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape") setMenuState(false);
+    if (!header || !mobileQuery.matches || !header.classList.contains("header--open")) return;
+
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setMenuState(false);
+    } else if (event.key === "Tab") {
+      var first = drawerFocusableItems[0] || toggle;
+      var last = toggle;
+      var focusedElement = document.activeElement;
+      if (event.shiftKey && focusedElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && focusedElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
   });
 
   if (typeof mobileQuery.addEventListener === "function") {
@@ -145,6 +191,7 @@
     mobileQuery.addListener(syncMenuMode);
   }
   syncMenuMode();
+  document.documentElement.classList.add("menu-ready");
 
   var revealItems = document.querySelectorAll(".scroll-reveal");
 
@@ -153,6 +200,7 @@
       function (entries) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) {
+            entry.target.classList.remove("scroll-reveal--pending");
             entry.target.classList.add("scroll-reveal--visible");
             revealObserver.unobserve(entry.target);
           }
@@ -162,6 +210,7 @@
     );
 
     revealItems.forEach(function (item) {
+      item.classList.add("scroll-reveal--pending");
       revealObserver.observe(item);
     });
   } else {
@@ -173,6 +222,7 @@
   var slider = document.querySelector("[data-slider]");
 
   if (slider) {
+    var viewport = slider.querySelector(".reviews__viewport");
     var track = slider.querySelector(".reviews__track");
     var slides = Array.prototype.slice.call(slider.querySelectorAll(".reviews__slide"));
     var prev = slider.querySelector(".reviews__button--prev");
@@ -183,7 +233,7 @@
     var activeIndex = 0;
     var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (track && slides.length && prev && next && dots) {
+    if (viewport && track && slides.length && prev && next && dots) {
       if (counterTotal) {
         counterTotal.textContent = String(slides.length);
       }
@@ -192,7 +242,6 @@
         var dot = document.createElement("button");
         dot.className = "reviews__dot";
         dot.type = "button";
-        dot.setAttribute("role", "tab");
         dot.setAttribute("aria-label", "Показать отзыв " + (index + 1));
         dot.setAttribute("aria-controls", slide.id);
         dot.addEventListener("click", function () {
@@ -201,9 +250,18 @@
         dots.appendChild(dot);
       });
 
+      function syncSliderSize() {
+        var slideHeight = slides[activeIndex].getBoundingClientRect().height;
+        var viewportStyle = window.getComputedStyle(viewport);
+        var borderHeight = parseFloat(viewportStyle.borderTopWidth) + parseFloat(viewportStyle.borderBottomWidth);
+        var slideOffset = slides[activeIndex].offsetTop;
+        viewport.style.height = slideHeight + borderHeight + "px";
+        track.style.transform = "translateY(-" + slideOffset + "px)";
+      }
+
       function goTo(index) {
         activeIndex = Math.max(0, Math.min(index, slides.length - 1));
-        track.style.transform = "translateY(-" + activeIndex * 100 + "%)";
+        syncSliderSize();
 
         slides.forEach(function (slide, slideIndex) {
           var isActive = slideIndex === activeIndex;
@@ -214,8 +272,7 @@
         Array.prototype.slice.call(dots.children).forEach(function (dot, dotIndex) {
           var isActive = dotIndex === activeIndex;
           dot.classList.toggle("reviews__dot--active", isActive);
-          dot.setAttribute("aria-selected", String(isActive));
-          dot.setAttribute("tabindex", isActive ? "0" : "-1");
+          dot.setAttribute("aria-pressed", String(isActive));
         });
 
         if (counterCurrent) {
@@ -224,6 +281,11 @@
 
         prev.disabled = activeIndex === 0;
         next.disabled = activeIndex === slides.length - 1;
+        if (document.activeElement === prev && prev.disabled) {
+          next.focus({ preventScroll: true });
+        } else if (document.activeElement === next && next.disabled) {
+          prev.focus({ preventScroll: true });
+        }
       }
 
       prev.addEventListener("click", function () {
@@ -235,14 +297,17 @@
       });
 
       slider.addEventListener("keydown", function (event) {
-        if (event.key === "ArrowUp") {
-          event.preventDefault();
-          goTo(activeIndex - 1);
-        }
+        var index = activeIndex;
+        if (event.key === "ArrowUp" || event.key === "ArrowLeft") index--;
+        else if (event.key === "ArrowDown" || event.key === "ArrowRight") index++;
+        else if (event.key === "Home") index = 0;
+        else if (event.key === "End") index = slides.length - 1;
+        else return;
 
-        if (event.key === "ArrowDown") {
-          event.preventDefault();
-          goTo(activeIndex + 1);
+        event.preventDefault();
+        goTo(index);
+        if (dots.contains(event.target)) {
+          dots.children[activeIndex].focus({ preventScroll: true });
         }
       });
 
@@ -271,7 +336,15 @@
         track.style.transition = "none";
       }
 
+      slider.classList.add("reviews__slider--ready");
       goTo(0);
+      if ("ResizeObserver" in window) {
+        var sliderObserver = new ResizeObserver(syncSliderSize);
+        sliderObserver.observe(track);
+      } else {
+        window.addEventListener("resize", syncSliderSize);
+        if (document.fonts) document.fonts.ready.then(syncSliderSize);
+      }
     }
   }
 
@@ -384,14 +457,14 @@
   function initPhoneMask(input) {
     if (!input) return;
 
-    input.addEventListener("focus", function () {
-      if (!input.value.trim()) {
-        input.value = "+7 ";
-      }
+    input.addEventListener("input", function () {
+      input.setCustomValidity("");
     });
 
-    input.addEventListener("input", function () {
-      input.value = formatPhoneMask(input.value);
+    input.addEventListener("blur", function () {
+      if (isValidPhone(input.value)) {
+        input.value = formatPhoneMask(normalizePhone(input.value));
+      }
     });
   }
 
@@ -407,7 +480,7 @@
   }
 
   function isValidPhone(phone) {
-    return normalizePhone(phone).length === 11;
+    return /^7\d{10}$/.test(normalizePhone(phone));
   }
 
   function buildApplicationMessage(application) {
@@ -614,6 +687,10 @@
     var examOtherWrap = document.getElementById("booking-exam-other-wrap");
     var examOtherInput = document.getElementById("booking-exam-other");
     var phoneInput = document.getElementById("booking-phone");
+    var nameInput = document.getElementById("booking-name");
+    var formFields = bookingForm ? bookingForm.querySelector(".booking__fields") : null;
+    var formMessage = document.getElementById("booking-message");
+    var formUnavailable = document.getElementById("booking-unavailable");
 
     initPhoneMask(phoneInput);
 
@@ -653,6 +730,13 @@
 
       syncExamOtherField();
 
+      if (nameInput) nameInput.value = nameInput.value.trim();
+      if (examOtherInput) examOtherInput.value = examOtherInput.value.trim();
+      if (formMessage) {
+        formMessage.hidden = true;
+        formMessage.textContent = "";
+      }
+
       if (!bookingForm.checkValidity()) {
         bookingForm.reportValidity();
         return;
@@ -685,7 +769,7 @@
         return;
       }
 
-      phone = formatPhoneMask(phone);
+      phone = formatPhoneMask(normalizePhone(phone));
 
       var application = {
         tutorId: tutorId,
@@ -698,11 +782,20 @@
       };
 
       if (!saveApplication(application)) {
+        if (formMessage) {
+          formMessage.textContent = "Не удалось сохранить заявку. Разрешите хранилище для этого сайта в настройках браузера и повторите попытку.";
+          formMessage.hidden = false;
+          formMessage.focus();
+        }
         return;
       }
 
       window.location.href = "application.html";
     });
+
+    // Enable the form only after its submit handler is registered.
+    if (formFields) formFields.disabled = false;
+    if (formUnavailable) formUnavailable.hidden = true;
   }
 
   if (document.body.classList.contains("page--application")) {
