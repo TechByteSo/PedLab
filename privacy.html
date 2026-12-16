@@ -11,7 +11,15 @@
     <link rel="canonical" href="https://techbyteso.github.io/PedLab/privacy.html" />
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-    <link rel="preload" href="IBM_Plex_Sans/IBMPlexSans-VariableFont_wdth,wght.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="IBM_Plex_Sans/IBMPlexSans-Variable.woff" as="font" type="font/woff" crossorigin />
+    <script>
+      document.documentElement.classList.add("js");
+      document.addEventListener("DOMContentLoaded", function () {
+        if (!document.documentElement.classList.contains("menu-ready")) {
+          document.documentElement.classList.remove("js");
+        }
+      });
+    </script>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body class="page" data-theme="ink-violet-light">
@@ -20,6 +28,7 @@
     <header class="header" id="header">
       <div class="header__shell container">
         <div class="header__drawer" id="header-drawer">
+          <div class="header__drawer-content">
           <div class="header__top">
             <nav class="header__pages" aria-label="Страницы сайта">
               <ul class="header__pages-list">
@@ -32,6 +41,7 @@
               <button class="theme-switcher__button" type="button" data-theme-button="ink-violet-light">Светлая</button>
               <button class="theme-switcher__button" type="button" data-theme-button="ink-violet-dark">Тёмная</button>
             </div>
+          </div>
           </div>
         </div>
         <div class="header__bar">
@@ -104,7 +114,7 @@
           <a href="teachers.html">Преподаватели</a>
           <a href="privacy.html" aria-current="page">Политика</a>
         </nav>
-        <p class="footer__copy">© 2026 PedLab. Репетиторство по ОГЭ и ЕГЭ.</p>
+        <p class="footer__copy">Project by TechByte</p>
       </div>
     </footer>
 

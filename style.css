@@ -1,6 +1,6 @@
 @font-face {
   font-family: "IBM Plex Sans";
-  src: url("IBM_Plex_Sans/IBMPlexSans-VariableFont_wdth,wght.ttf") format("truetype");
+  src: url("IBM_Plex_Sans/IBMPlexSans-Variable.woff") format("woff");
   font-weight: 100 700;
   font-display: swap;
 }
@@ -70,6 +70,11 @@ body[data-theme="ink-violet-dark"] {
 }
 
 html {
+  scroll-behavior: auto;
+  scroll-padding-top: calc(var(--header-height) + 12px);
+}
+
+html.page-ready {
   scroll-behavior: smooth;
 }
 
@@ -184,6 +189,20 @@ dd {
 
 .header__drawer {
   display: contents;
+}
+
+.header__drawer-content {
+  display: contents;
+}
+
+.header--stacked .header__hooks {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  justify-self: stretch;
+}
+
+.header--static {
+  position: relative;
 }
 
 .header__top {
@@ -539,7 +558,10 @@ dd {
 
 .hero__kicker,
 .section__eyebrow {
-  display: inline-flex;
+  display: inline-grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  max-width: 100%;
+  overflow-wrap: anywhere;
   align-items: center;
   gap: 10px;
   margin-bottom: 18px;
@@ -712,7 +734,7 @@ dd {
 .section {
   position: relative;
   padding: clamp(76px, 8vw, 140px) 0;
-  scroll-margin-top: calc(var(--header-height) + 30px);
+  scroll-margin-top: 18px;
   overflow: hidden;
   border-block: 2px solid var(--line);
 }
@@ -1485,6 +1507,7 @@ dd {
 
 .reviews__viewport {
   overflow: hidden;
+  touch-action: pan-y pinch-zoom;
   border-top: 2px solid var(--line-soft);
 }
 
@@ -1498,6 +1521,10 @@ dd {
 .reviews__slide {
   min-width: 0;
   min-height: 0;
+}
+
+.js .reviews__slider:not(.reviews__slider--ready) .reviews__slide:not(:first-child) {
+  display: none;
 }
 
 .review-card {
@@ -1563,6 +1590,7 @@ dd {
   border-left: 2px solid var(--line-soft);
 }
 
+.js .reviews__rail,
 .reviews__slider--ready .reviews__rail {
   display: flex;
 }
@@ -1634,13 +1662,15 @@ dd {
 }
 
 .method__grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .method__item {
   display: grid;
-  gap: 34px;
-  min-height: 220px;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  min-height: 0;
   padding: clamp(20px, 2.4vw, 30px);
   color: var(--accent-text);
   border-color: color-mix(in srgb, var(--accent-text) 24%, transparent);
@@ -1648,8 +1678,18 @@ dd {
   border-radius: 8px;
 }
 
+.method__item strong {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: inherit;
+  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+  border-radius: 50%;
+}
+
 .method__item span {
-  align-self: end;
+  align-self: center;
   color: color-mix(in srgb, var(--accent-text) 74%, transparent);
 }
 
@@ -1692,6 +1732,9 @@ dd {
 
 .booking__field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  overflow-wrap: anywhere;
   gap: 8px;
   margin-bottom: 16px;
 }
@@ -1726,6 +1769,11 @@ dd {
   color: var(--accent);
   font-weight: 900;
   line-height: 1.5;
+}
+
+.booking__field input::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 
 .booking__consent {
@@ -1763,6 +1811,8 @@ dd {
 
 .privacy__content {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: 18px;
   max-width: 760px;
   margin-top: 28px;
@@ -1792,6 +1842,7 @@ dd {
 .application__summary,
 .application__tutor,
 .application-message__inner {
+  min-width: 0;
   padding: clamp(22px, 4vw, 34px);
   border: 2px solid var(--line);
   border-radius: 12px;
@@ -1801,6 +1852,7 @@ dd {
 
 .application__details {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   margin: 22px 0 0;
 }
@@ -1827,18 +1879,31 @@ dd {
 
 .application__detail dd {
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: clamp(1rem, 1.2vw, 1.12rem);
   font-weight: 850;
 }
 
 .application__tutor-head {
   display: flex;
+  flex-wrap: wrap;
   gap: 16px;
   align-items: center;
 }
 
+.application__tutor-head > :last-child {
+  flex: 1 1 10rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#application-contacts {
+  scroll-margin-top: 18px;
+}
+
 .application__avatar {
   display: grid;
+  flex: 0 0 72px;
   place-items: center;
   width: 72px;
   height: 72px;
@@ -1890,6 +1955,9 @@ dd {
 }
 
 .application__contact {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   justify-content: center;
   text-align: left;
 }
@@ -1902,6 +1970,8 @@ dd {
 
 .application__contact-text {
   display: inline-flex;
+  flex-wrap: wrap;
+  min-width: 0;
   align-items: center;
   gap: 8px;
   line-height: 1.2;
@@ -1923,6 +1993,7 @@ dd {
 
 .application__actions {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   margin-top: 22px;
 }
@@ -2059,7 +2130,7 @@ dd {
     padding-top: 10px;
   }
 
-  html:not(.menu-ready) .header {
+  html:not(.js) .header {
     position: static;
   }
 
@@ -2077,21 +2148,38 @@ dd {
     z-index: 110;
     width: min(380px, 90vw);
     height: 100svh;
-    padding: 90px 18px 26px;
+    height: 100dvh;
+    padding: max(90px, calc(env(safe-area-inset-top) + 78px)) 18px max(26px, env(safe-area-inset-bottom));
     background: var(--surface);
     border-left: 2px solid var(--line);
     box-shadow: var(--shadow);
-    overflow-y: auto;
+    overflow: hidden;
     overscroll-behavior: contain;
     transform: translateX(105%);
+    transition: none;
+  }
+
+  .menu-animated .header__drawer {
     transition: transform var(--ease);
+  }
+
+  .header__drawer-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    gap: 18px;
+    min-height: 0;
+    margin: -6px;
+    padding: 6px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .header--open .header__drawer {
     transform: translateX(0);
   }
 
-  html:not(.menu-ready) .header__drawer {
+  html:not(.js) .header__drawer {
     position: static;
     width: auto;
     height: auto;
@@ -2099,6 +2187,10 @@ dd {
     border-left: 0;
     box-shadow: none;
     transform: none;
+  }
+
+  html:not(.js) .header__drawer-content {
+    overflow: visible;
   }
 
   .header__top {
@@ -2109,6 +2201,7 @@ dd {
     padding: 0;
     border-bottom: 0;
     background: transparent;
+    flex-shrink: 0;
   }
 
   .header__pages-list {
@@ -2118,6 +2211,8 @@ dd {
   }
 
   .header__page-link {
+    width: 100%;
+    overflow-wrap: anywhere;
     min-height: 54px;
     padding: 0 16px;
     border: 2px solid var(--line);
@@ -2128,6 +2223,10 @@ dd {
     grid-column: auto;
     grid-row: auto;
     padding: 0;
+    align-self: stretch;
+    justify-self: stretch;
+    width: 100%;
+    flex-shrink: 0;
   }
 
   .header__hooks-list {
@@ -2137,6 +2236,9 @@ dd {
   }
 
   .header__hook {
+    width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
     min-height: 54px;
     padding: 0 16px;
     border-radius: 6px;
@@ -2195,12 +2297,23 @@ dd {
     border-radius: 6px;
   }
 
+  .header--open .header__toggle {
+    position: fixed;
+    top: max(22px, calc(env(safe-area-inset-top) + 12px));
+    right: calc(var(--gutter) + 16px);
+    background: var(--surface);
+  }
+
   .header__toggle-line {
     position: absolute;
     width: 22px;
     height: 2px;
     background: currentColor;
     border-radius: 999px;
+    transition: none;
+  }
+
+  .menu-animated .header__toggle-line {
     transition: transform var(--ease), opacity var(--ease);
   }
 
@@ -2225,9 +2338,16 @@ dd {
   }
 
   .theme-switcher {
-    overflow-x: auto;
+    overflow: visible;
+    flex-wrap: wrap;
+    flex-shrink: 0;
     justify-content: flex-start;
     padding-bottom: 4px;
+  }
+
+  .theme-switcher__button {
+    flex: 1 0 auto;
+    min-width: 0;
   }
 
   .header__overlay {
@@ -2241,6 +2361,10 @@ dd {
     background: color-mix(in srgb, var(--text) 45%, transparent);
     opacity: 0;
     visibility: hidden;
+    transition: none;
+  }
+
+  .menu-animated .header__overlay {
     transition: opacity var(--ease), visibility var(--ease);
   }
 
@@ -2395,6 +2519,12 @@ dd {
   color: var(--accent);
 }
 
+.breadcrumbs__list li {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .breadcrumbs__list li + li::before {
   content: "→";
   margin-right: 12px;
@@ -2524,6 +2654,8 @@ dd {
 
 .pricing__card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: 12px;
   min-width: 0;
   padding: clamp(22px, 3vw, 32px);
@@ -2568,7 +2700,8 @@ dd {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html,
+  html.page-ready {
     scroll-behavior: auto;
   }
 

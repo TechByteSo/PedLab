@@ -3,10 +3,12 @@
 
   var header = document.getElementById("header");
   var drawer = document.getElementById("header-drawer");
+  var drawerContent = drawer ? drawer.querySelector(".header__drawer-content") : null;
   var toggle = header ? header.querySelector(".header__toggle") : null;
   var overlay = header ? header.querySelector(".header__overlay") : null;
   var mobileQuery = window.matchMedia("(max-width: 767px)");
   var drawerFocusableItems = drawer ? drawer.querySelectorAll("a, button") : [];
+  var themeSwitcher = header ? header.querySelector(".theme-switcher") : null;
   var menuBackground = [];
   var themeButtons = document.querySelectorAll("[data-theme-button]");
   var themeLabel = document.querySelector("[data-theme-label]");
@@ -14,6 +16,33 @@
   var themePosterEyebrow = document.querySelector("[data-theme-poster-eyebrow]");
   var themePosterText = document.querySelector("[data-theme-poster-text]");
   var metaThemeColor = document.querySelector('meta[name="theme-color"]');
+
+  function syncHeaderHeight() {
+    if (header) {
+      var shell = header.querySelector(".header__shell");
+      var start = header.querySelector(".header__bar-start");
+      var end = header.querySelector(".header__bar-end");
+      var hooks = header.querySelectorAll(".header__hook");
+      var widestHook = 0;
+      hooks.forEach(function (hook) {
+        widestHook = Math.max(widestHook, hook.getBoundingClientRect().width);
+      });
+      var available = shell && start && end
+        ? shell.clientWidth - start.getBoundingClientRect().width - end.getBoundingClientRect().width
+        : Infinity;
+      header.classList.toggle("header--stacked", !mobileQuery.matches && available < widestHook + 16);
+      var height = header.getBoundingClientRect().height;
+      var isStatic = !mobileQuery.matches && height > window.innerHeight / 2;
+      header.classList.toggle("header--static", isStatic);
+      document.documentElement.style.setProperty("--header-height", (isStatic ? 0 : height) + "px");
+    }
+  }
+
+  syncHeaderHeight();
+  if (header && "ResizeObserver" in window) {
+    new ResizeObserver(syncHeaderHeight).observe(header);
+  }
+  window.addEventListener("resize", syncHeaderHeight);
 
   var themes = {
     "ink-violet-light": {
@@ -120,7 +149,8 @@
     }
 
     if (isOpen && !wasOpen) {
-      document.querySelectorAll("main, footer, .page__skip-link").forEach(function (node) {
+      if (drawerContent) drawerContent.scrollTop = 0;
+      document.querySelectorAll("main, footer, .page__skip-link, .header__bar-start").forEach(function (node) {
         menuBackground.push({ node: node, inert: node.inert });
         node.inert = true;
       });
@@ -131,12 +161,22 @@
   }
 
   function syncMenuMode() {
+    document.documentElement.classList.remove("menu-animated");
     var focusedElement = document.activeElement;
+    if (drawer && themeSwitcher) {
+      var themeContainer = mobileQuery.matches ? drawerContent : header.querySelector(".header__top");
+      if (themeContainer && themeSwitcher.parentNode !== themeContainer) {
+        themeContainer.appendChild(themeSwitcher);
+      }
+      drawerFocusableItems = drawer.querySelectorAll("a, button");
+    }
     setMenuState(false, false);
     if (mobileQuery.matches && drawer && drawer.contains(focusedElement)) {
       toggle.focus({ preventScroll: true });
     } else if (!mobileQuery.matches && (focusedElement === toggle || focusedElement === overlay) && drawerFocusableItems.length) {
       drawerFocusableItems[0].focus({ preventScroll: true });
+    } else if (!mobileQuery.matches && themeSwitcher && themeSwitcher.contains(focusedElement)) {
+      focusedElement.focus({ preventScroll: true });
     }
     if (!drawer || mobileQuery.matches) return;
 
@@ -146,6 +186,7 @@
 
   if (toggle) {
     toggle.addEventListener("click", function () {
+      document.documentElement.classList.add("menu-animated");
       setMenuState(!header.classList.contains("header--open"));
     });
   }
@@ -193,6 +234,23 @@
   syncMenuMode();
   document.documentElement.classList.add("menu-ready");
 
+  function enablePageMotion() {
+    var fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+    fontsReady.then(function () {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          document.documentElement.classList.add("page-ready");
+        });
+      });
+    });
+  }
+
+  window.addEventListener("pageshow", enablePageMotion);
+  window.addEventListener("pagehide", function () {
+    document.documentElement.classList.remove("page-ready");
+  });
+  if (document.readyState === "complete") enablePageMotion();
+
   var revealItems = document.querySelectorAll(".scroll-reveal");
 
   if ("IntersectionObserver" in window) {
@@ -206,7 +264,7 @@
           }
         });
       },
-      { threshold: 0.12, rootMargin: "0px 0px -42px 0px" }
+      { threshold: 0, rootMargin: "0px 0px -42px 0px" }
     );
 
     revealItems.forEach(function (item) {
@@ -311,26 +369,63 @@
         }
       });
 
-      var startY = 0;
+      var touchStart = null;
 
-      slider.addEventListener(
+      function canSwipeReviews(direction) {
+        if (activeIndex + direction < 0 || activeIndex + direction >= slides.length) return false;
+        var rect = viewport.getBoundingClientRect();
+        var headerBottom = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+        return rect.top >= headerBottom - 1 && rect.bottom <= window.innerHeight + 1;
+      }
+
+      viewport.addEventListener(
         "touchstart",
         function (event) {
-          startY = event.changedTouches[0].clientY;
+          touchStart = event.touches.length === 1
+            ? { x: event.touches[0].clientX, y: event.touches[0].clientY, mode: null }
+            : null;
         },
         { passive: true }
       );
 
-      slider.addEventListener(
+      viewport.addEventListener(
+        "touchmove",
+        function (event) {
+          if (!touchStart) return;
+          if (event.touches.length !== 1) {
+            touchStart = null;
+            return;
+          }
+          var deltaX = touchStart.x - event.touches[0].clientX;
+          var deltaY = touchStart.y - event.touches[0].clientY;
+          if (!touchStart.mode && Math.max(Math.abs(deltaX), Math.abs(deltaY)) > 8) {
+            touchStart.mode = Math.abs(deltaY) > Math.abs(deltaX) * 1.5 &&
+              canSwipeReviews(deltaY > 0 ? 1 : -1) && event.cancelable
+              ? "slider" : "page";
+          }
+          if (touchStart.mode === "slider" && event.cancelable) event.preventDefault();
+        },
+        { passive: false }
+      );
+
+      viewport.addEventListener(
         "touchend",
         function (event) {
-          var delta = startY - event.changedTouches[0].clientY;
-          if (Math.abs(delta) > 48) {
-            goTo(activeIndex + (delta > 0 ? 1 : -1));
+          if (!touchStart) return;
+          var deltaX = touchStart.x - event.changedTouches[0].clientX;
+          var deltaY = touchStart.y - event.changedTouches[0].clientY;
+          var isSwipe = touchStart.mode === "slider";
+          touchStart = null;
+          if (isSwipe && Math.abs(deltaY) > 48 && Math.abs(deltaY) > Math.abs(deltaX) * 1.5) {
+            goTo(activeIndex + (deltaY > 0 ? 1 : -1));
           }
         },
         { passive: true }
       );
+
+      viewport.addEventListener("touchcancel", function () {
+        touchStart = null;
+      }, { passive: true });
 
       if (reduceMotion) {
         track.style.transition = "none";
@@ -553,7 +648,19 @@
   function loadApplication() {
     try {
       var raw = window.sessionStorage.getItem(applicationStorageKey);
-      return raw ? JSON.parse(raw) : null;
+      var application = raw ? JSON.parse(raw) : null;
+      if (!application || typeof application !== "object" || Array.isArray(application) ||
+          typeof application.tutorId !== "string" ||
+          !Object.prototype.hasOwnProperty.call(tutorRegistry, application.tutorId) ||
+          ["oge", "ege", "other"].indexOf(application.exam) === -1 ||
+          ["8", "9", "10", "11"].indexOf(application.className) === -1 ||
+          typeof application.name !== "string" || !application.name.trim() ||
+          typeof application.phone !== "string" || !isValidPhone(application.phone) ||
+          (application.exam === "other" &&
+            (typeof application.examOther !== "string" || !application.examOther.trim()))) {
+        return null;
+      }
+      return application;
     } catch (error) {
       return null;
     }
@@ -576,7 +683,7 @@
 
   function initApplicationPage() {
     var application = loadApplication();
-    if (!application || !tutorRegistry[application.tutorId]) {
+    if (!application) {
       window.location.replace("index.html#contact");
       return;
     }
@@ -594,6 +701,7 @@
     var summaryCopyButton = document.getElementById("application-summary-copy");
     var copyStatus = document.getElementById("application-copy-status");
     var summaryCopyStatus = document.getElementById("application-summary-copy-status");
+    var messageCopyStatus = document.getElementById("application-message-copy-status");
     var lead = document.getElementById("application-lead");
     var hint = document.getElementById("application-hint");
 
@@ -650,23 +758,26 @@
       });
     }
 
-    function setCopyStatus(text) {
-      if (copyStatus) copyStatus.textContent = text;
-      if (summaryCopyStatus) summaryCopyStatus.textContent = text;
+    function setCopyStatus(text, button) {
+      var activeStatus = button === summaryCopyButton ? summaryCopyStatus : messageCopyStatus;
+      [copyStatus, summaryCopyStatus, messageCopyStatus].forEach(function (status) {
+        if (status) status.textContent = status === activeStatus ? text : "";
+      });
     }
 
-    function copyMessage() {
+    function copyMessage(event) {
+      var button = event.currentTarget;
       if (!navigator.clipboard || !navigator.clipboard.writeText) {
-        setCopyStatus("Скопируйте текст вручную из блока ниже.");
+        setCopyStatus("Скопируйте текст вручную из блока ниже.", button);
         return;
       }
 
       navigator.clipboard.writeText(message).then(
         function () {
-          setCopyStatus("Текст скопирован.");
+          setCopyStatus("Текст скопирован.", button);
         },
         function () {
-          setCopyStatus("Не удалось скопировать. Выделите текст вручную.");
+          setCopyStatus("Не удалось скопировать. Выделите текст вручную.", button);
         }
       );
     }
@@ -719,7 +830,7 @@
 
     var queryParams = new URLSearchParams(window.location.search);
     var tutorFromQuery = queryParams.get("tutor");
-    if (tutorSelect && tutorFromQuery && tutorRegistry[tutorFromQuery]) {
+    if (tutorSelect && tutorFromQuery && Object.prototype.hasOwnProperty.call(tutorRegistry, tutorFromQuery)) {
       tutorSelect.value = tutorFromQuery;
     }
 
@@ -750,7 +861,7 @@
       var name = String(formData.get("name") || "").trim();
       var phone = String(formData.get("phone") || "").trim();
 
-      if (!tutorRegistry[tutorId]) {
+      if (!Object.prototype.hasOwnProperty.call(tutorRegistry, tutorId)) {
         if (tutorSelect) tutorSelect.focus();
         return;
       }
